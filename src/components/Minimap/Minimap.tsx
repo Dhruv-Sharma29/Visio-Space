@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { useBoardStore } from '../../store/boardStore';
-import { CARD_COLORS, SHAPE_COLORS, CLUSTER_COLORS } from '../../types/board';
+import { CARD_COLORS, SHAPE_COLORS, CLUSTER_COLORS, VOTE_COLORS } from '../../types/board';
 import { IconRadarMap, IconHideMap } from '../Icons/Icons';
 import './Minimap.css';
 
@@ -113,9 +113,7 @@ export const Minimap: React.FC = () => {
       ctx.fillRect(mx, my, mw, mh);
       ctx.strokeStyle = theme.border;
       ctx.lineWidth = 1;
-      ctx.setLineDash([2, 2]);
       ctx.strokeRect(mx, my, mw, mh);
-      ctx.setLineDash([]);
     });
 
     // Draw Shapes
@@ -146,12 +144,6 @@ export const Minimap: React.FC = () => {
       ctx.lineWidth = 1;
       ctx.fillRect(mx, my, mw, mh);
       ctx.strokeRect(mx, my, mw, mh);
-
-      // Mini pin dot
-      ctx.fillStyle = color.pin;
-      ctx.beginPath();
-      ctx.arc(mx + mw / 2, my + 1, 1.2, 0, Math.PI * 2);
-      ctx.fill();
     });
 
     // Draw standalone text and voting dots so every board item is represented.
@@ -163,7 +155,7 @@ export const Minimap: React.FC = () => {
     });
 
     voteDots.forEach((dot) => {
-      ctx.fillStyle = dot.color === 'yellow' ? '#e0ad32' : dot.color === 'green' ? '#4eaa6a' : dot.color === 'blue' ? '#4d83c4' : dot.color === 'purple' ? '#8960b5' : '#e05252';
+      ctx.fillStyle = VOTE_COLORS[dot.color] || VOTE_COLORS.red;
       ctx.beginPath();
       ctx.arc(toMapX(dot.x), toMapY(dot.y), Math.max(2, 5 * scale), 0, Math.PI * 2);
       ctx.fill();
@@ -174,9 +166,9 @@ export const Minimap: React.FC = () => {
       const my = toMapY(image.y);
       const mw = Math.max(3, image.width * scale);
       const mh = Math.max(3, image.height * scale);
-      ctx.fillStyle = '#9bb7cc';
+      ctx.fillStyle = '#fff3e3';
       ctx.fillRect(mx, my, mw, mh);
-      ctx.strokeStyle = '#527a96';
+      ctx.strokeStyle = '#1d1a2f';
       ctx.strokeRect(mx, my, mw, mh);
     });
   }, [cards, shapes, clusters, textItems, voteDots, images, viewport, isOpen, computeWorldBounds]);

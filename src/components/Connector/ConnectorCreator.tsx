@@ -68,9 +68,8 @@ export const ConnectorCreator: React.FC<ConnectorCreatorProps> = ({
     <>
       <Line
         points={points}
-        stroke="#2f4a63"
+        stroke="#1d1a2f"
         strokeWidth={2}
-        opacity={0.6}
         dash={[6, 4]}
         lineCap="round"
         listening={false}
@@ -80,9 +79,9 @@ export const ConnectorCreator: React.FC<ConnectorCreatorProps> = ({
         x={mousePos.x}
         y={mousePos.y}
         radius={6}
-        fill="rgba(47, 74, 99, 0.3)"
-        stroke="#2f4a63"
-        strokeWidth={1.5}
+        fill="#ffd84d"
+        stroke="#1d1a2f"
+        strokeWidth={2}
         listening={false}
       />
     </>

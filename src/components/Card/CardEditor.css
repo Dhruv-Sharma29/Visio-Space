@@ -1,47 +1,38 @@
-/* ─── Card Editor Overlay ────────────────────────────────────────── */
+/* ─── Card Editor Overlay (also used by Text/TextEditor) ─────────── */
 .card-editor-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(var(--shadow-rgb), 0.35);
+  background: rgba(var(--pg-ink-rgb), 0.35);
   z-index: 300;
-  animation: fadeIn 0.15s ease;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* ─── Card Editor Panel ─────────────────────────────────────────── */
+/* ─── Card Editor Panel (left border colour set inline) ──────────── */
 .card-editor {
   position: absolute;
   width: 320px;
-  background: var(--card);
-  border: 1px solid var(--card-edge);
-  border-left: 4px solid var(--accent);
-  box-shadow:
-    2px 4px 12px rgba(var(--shadow-rgb), 0.35),
-    0 0 0 1px rgba(0, 0, 0, 0.04);
-  padding: 20px 18px 18px;
-  animation: slideUp 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--pg-surface);
+  border: var(--pg-border);
+  border-left-width: 8px;
+  border-radius: var(--pg-r-panel);
+  box-shadow: var(--pg-shadow-lg);
+  padding: 18px 18px 18px;
+  color: var(--pg-ink);
+  font-family: var(--font-ui);
 }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: no-preference) {
+  .card-editor {
+    animation: cardEditorPop 140ms ease-out;
+  }
 }
 
-/* ─── Tape Decoration ───────────────────────────────────────────── */
+@keyframes cardEditorPop {
+  from { transform: translateY(6px); }
+  to { transform: none; }
+}
+
 .card-editor-tape {
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  transform: translateX(-50%) rotate(-2deg);
-  width: 70px;
-  height: 20px;
-  background: rgba(var(--overlay-rgb), 0.35);
-  border: 1px solid rgba(var(--overlay-rgb), 0.5);
+  display: none;
 }
 
 /* ─── Header ────────────────────────────────────────────────────── */
@@ -53,11 +44,9 @@
 }
 
 .card-editor-label {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--pg-ink);
 }
 
 .card-editor-actions {
@@ -65,30 +54,25 @@
   gap: 6px;
 }
 
-.card-editor-actions button {
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--card-edge);
-  border-radius: 4px;
-  background: rgba(var(--overlay-rgb), 0.5);
+.card-editor-actions button,
+.card-editor-close {
+  width: 32px;
+  height: 32px;
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  background: var(--pg-surface);
+  box-shadow: var(--pg-shadow-sm);
   cursor: pointer;
   font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
-  color: var(--ink-soft);
+  color: var(--pg-ink);
 }
 
 .card-editor-delete:hover {
-  background: #fce4ec !important;
-  border-color: #f8bbd0 !important;
-  color: var(--accent) !important;
-}
-
-.card-editor-close:hover {
-  background: rgba(var(--overlay-rgb), 0.8) !important;
-  border-color: var(--accent) !important;
+  background: var(--pg-danger);
+  color: var(--pg-on-accent);
 }
 
 /* ─── Fields ────────────────────────────────────────────────────── */
@@ -98,71 +82,68 @@
 
 .card-editor-field label {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-muted);
-  font-weight: 600;
-  margin-bottom: 5px;
+  color: var(--pg-muted);
+  font-weight: 800;
+  margin-bottom: 6px;
 }
 
 .card-editor-input,
 .card-editor-textarea {
   width: 100%;
-  border: 1px solid var(--card-edge);
-  border-radius: 3px;
-  background: rgba(var(--overlay-rgb), 0.6);
-  padding: 8px 10px;
-  font-size: 13px;
-  font-family: 'Inter', sans-serif;
-  color: var(--ink);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  background: var(--pg-surface);
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--font-ui);
+  color: var(--pg-ink);
   resize: vertical;
-  transition: border-color 0.15s ease;
 }
 
 .card-editor-input:focus,
 .card-editor-textarea:focus {
-  outline: none;
-  border-color: var(--accent);
-  background: rgba(var(--overlay-rgb), 0.8);
+  outline: 3px solid var(--pg-highlight);
+  outline-offset: 2px;
 }
 
 .card-editor-input::placeholder,
 .card-editor-textarea::placeholder {
-  color: var(--paper-border-strong);
+  color: var(--pg-muted);
 }
 
 .card-editor-title-input {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-ui);
   font-size: 15px;
-  font-weight: 700;
-  color: var(--ink);
+  font-weight: 800;
+  color: var(--pg-ink);
 }
 
-/* ─── Color Picker ──────────────────────────────────────────────── */
+/* ─── Color Picker (background set inline) ──────────────────────── */
 .card-editor-colors {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .card-editor-color-swatch {
   width: 32px;
   height: 32px;
-  border: 2px solid;
-  border-radius: 6px;
+  border: var(--pg-border);
+  border-color: var(--pg-ink) !important; /* beats the inline legacy border colour */
+  border-radius: var(--pg-r-sm);
   cursor: pointer;
   position: relative;
-  transition: all 0.15s ease;
-}
-
-.card-editor-color-swatch:hover {
-  transform: scale(1.1);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  padding: 0;
 }
 
 .card-editor-color-swatch.active {
-  transform: scale(1.1);
-  box-shadow: 0 0 0 2px var(--accent), 0 2px 6px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--pg-shadow-md);
+  outline: 3px solid var(--pg-highlight);
+  outline-offset: 2px;
 }
 
 .card-editor-color-check {
@@ -172,23 +153,23 @@
   align-items: center;
   justify-content: center;
   font-size: 14px;
-  font-weight: 700;
-  color: var(--ink);
+  font-weight: 800;
+  color: var(--pg-ink);
 }
 
 /* ─── Save Button ───────────────────────────────────────────────── */
 .card-editor-save {
   width: 100%;
   padding: 10px;
-  border: 1px solid var(--brand);
-  border-radius: 4px;
-  background: var(--accent);
-  color: var(--chrome-fg);
-  font-size: 13px;
-  font-weight: 600;
-  font-family: 'Inter', sans-serif;
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  background: var(--pg-accent);
+  color: var(--pg-on-accent);
+  box-shadow: var(--pg-shadow-sm);
+  font-size: 14px;
+  font-weight: 800;
+  font-family: var(--font-ui);
   cursor: pointer;
-  transition: all 0.15s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -197,14 +178,47 @@
 }
 
 .card-editor-save:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent);
+  background: var(--pg-accent-hover);
 }
 
 .card-editor-shortcut {
   font-size: 10px;
-  background: rgba(var(--overlay-rgb), 0.2);
+  font-weight: 800;
+  background: rgba(var(--pg-ink-rgb), 0.2);
   padding: 2px 6px;
-  border-radius: 3px;
+  border-radius: var(--pg-r-pill);
   letter-spacing: 0.05em;
+}
+
+.card-editor-actions button:focus-visible,
+.card-editor-close:focus-visible,
+.card-editor-color-swatch:focus-visible,
+.card-editor-save:focus-visible {
+  outline: 3px solid var(--pg-highlight);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-editor-actions button,
+  .card-editor-close,
+  .card-editor-color-swatch,
+  .card-editor-save {
+    transition: transform var(--pg-ease), box-shadow var(--pg-ease);
+  }
+
+  .card-editor-actions button:hover,
+  .card-editor-close:hover,
+  .card-editor-color-swatch:hover,
+  .card-editor-save:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--pg-shadow-md);
+  }
+
+  .card-editor-actions button:active,
+  .card-editor-close:active,
+  .card-editor-color-swatch:active,
+  .card-editor-save:active {
+    transform: translate(1px, 1px);
+    box-shadow: var(--pg-shadow-sm);
+  }
 }

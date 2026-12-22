@@ -9,9 +9,11 @@
     "lint": "oxlint",
     "test": "node --experimental-strip-types --test tests/*.test.mts supabase/tests/*.test.mjs",
     "release:check": "npm run lint && npm test && npm run build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "bench:sync": "node --experimental-strip-types bench/syncHarness.mts"
   },
   "dependencies": {
+    "@fontsource-variable/nunito": "^5.3.1",
     "@supabase/supabase-js": "^2.112.3",
     "jspdf": "^4.2.1",
     "konva": "^10.3.1",
@@ -19,6 +21,7 @@
     "react-dom": "^19.2.8",
     "react-konva": "^19.2.5",
     "uuid": "^14.0.2",
+    "yjs": "^13.6.33",
     "zustand": "^5.0.15"
   },
   "devDependencies": {

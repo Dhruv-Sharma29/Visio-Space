@@ -26,7 +26,8 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   const [loading, setLoading] = useState(true);
   const [publicAccess, setPublicAccess] = useState<PublicAccessLevel>('private');
   const [shareUrl, setShareUrl] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [shareToken, setShareToken] = useState('');
+  const [copied, setCopied] = useState<'link' | 'viewer' | 'editor' | null>(null);
   const [collaborators, setCollaborators] = useState<BoardCollaborator[]>([]);
 
   const [inviteIdentifier, setInviteIdentifier] = useState('');
@@ -47,6 +48,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       ]);
       setPublicAccess(settings.publicAccess);
       setShareUrl(settings.shareUrl);
+      setShareToken(settings.shareToken);
       setCollaborators(roster);
     } catch {
       setError('Could not load sharing settings');
@@ -58,7 +60,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       loadData();
-      setCopied(false);
+      setCopied(null);
       setInviteIdentifier('');
       setError(null);
       setSuccessMsg(null);
@@ -75,36 +77,57 @@ export const ShareModal: React.FC<ShareModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Copy share URL to clipboard
-  const handleCopyLink = async () => {
-    if (!shareUrl) return;
+  const copyText = async (text: string, which: 'link' | 'viewer' | 'editor') => {
     try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+      await navigator.clipboard.writeText(text);
     } catch {
-      // Fallback
+      // Fallback for browsers without the async clipboard API
       const input = document.createElement('textarea');
-      input.value = shareUrl;
+      input.value = text;
       document.body.appendChild(input);
       input.select();
       document.execCommand('copy');
       document.body.removeChild(input);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
     }
+    setCopied(which);
+    setTimeout(() => setCopied(null), 2200);
+  };
+
+  // Copy the board's current link (for viewers, who can't change access)
+  const handleCopyLink = () => {
+    if (shareUrl) void copyText(shareUrl, 'link');
+  };
+
+  // One-click invite link: opens link access far enough for the role, then copies.
+  const handleCopyInvite = async (role: 'viewer' | 'editor') => {
+    setError(null);
+    const needed = role === 'editor' ? publicAccess !== 'editor' : publicAccess === 'private';
+    if (needed) {
+      try {
+        await sharingService.updatePublicAccess(boardId, role);
+        setPublicAccess(role);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Could not turn on link access');
+        return;
+      }
+    }
+    const url = sharingService.buildShareUrl(boardId, shareToken, role);
+    setShareUrl(url);
+    await copyText(url, role);
   };
 
   // Change general link access
   const handleAccessChange = async (newAccess: PublicAccessLevel) => {
+    const previous = publicAccess;
     setPublicAccess(newAccess);
     setError(null);
     try {
       await sharingService.updatePublicAccess(boardId, newAccess);
       const settings = await sharingService.getShareSettings(boardId);
       setShareUrl(settings.shareUrl);
-    } catch {
-      setError('Failed to update general access settings');
+    } catch (err) {
+      setPublicAccess(previous);
+      setError(err instanceof Error ? err.message : 'Failed to update general access settings');
     }
   };
 
@@ -217,7 +240,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                         ? 'Only people invited can access this board'
                         : publicAccess === 'viewer'
                         ? 'Anyone who has the link can view without editing'
-                        : 'Anyone who has the link can edit the board'}
+                        : 'Anyone who has the link can edit after signing in'}
                     </span>
                   </div>
                 </div>
@@ -244,16 +267,41 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                   value={shareUrl || 'Generating share link…'}
                   onFocus={e => e.target.select()}
                 />
-                <button
-                  type="button"
-                  className={`share-copy-btn ${copied ? 'copied' : ''}`}
-                  onClick={handleCopyLink}
-                  disabled={loading}
-                >
-                  {copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
-                  <span>{copied ? 'Copied!' : 'Copy Link'}</span>
-                </button>
+                {!canEdit && (
+                  <button
+                    type="button"
+                    className={`share-copy-btn ${copied === 'link' ? 'copied' : ''}`}
+                    onClick={handleCopyLink}
+                    disabled={loading || publicAccess === 'private'}
+                  >
+                    {copied === 'link' ? <IconCheck size={14} /> : <IconCopy size={14} />}
+                    <span>{copied === 'link' ? 'Copied!' : 'Copy Link'}</span>
+                  </button>
+                )}
               </div>
+
+              {canEdit && (
+                <div className="share-invite-links">
+                  {(['viewer', 'editor'] as const).map(role => (
+                    <button
+                      key={role}
+                      type="button"
+                      className={`share-copy-btn ${copied === role ? 'copied' : ''}`}
+                      onClick={() => handleCopyInvite(role)}
+                      disabled={loading || !shareToken}
+                    >
+                      {copied === role ? <IconCheck size={14} /> : <IconCopy size={14} />}
+                      <span>{copied === role ? 'Copied!' : `Copy ${role} invite link`}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {canEdit && publicAccess === 'editor' && (
+                <p className="share-link-note">
+                  While link access is "Can Edit", anyone with any link to this board can edit once signed in.
+                  Set it to "Can View" to make viewer links read-only.
+                </p>
+              )}
             </div>
           </div>
 

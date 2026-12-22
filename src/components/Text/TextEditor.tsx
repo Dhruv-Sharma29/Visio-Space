@@ -29,7 +29,7 @@ export const TextEditor: React.FC = () => {
   if (!item) return null;
   const save = () => { updateTextItem(item.id, { text, fontSize, color }); setEditingTextId(null); };
   return <div className="card-editor-overlay" onClick={save}><div className="card-editor" onClick={e => e.stopPropagation()}>
-    <div className="card-editor-header"><span className="card-editor-label">Edit Text</span><button className="card-editor-close" onClick={save}>✕</button></div>
+    <div className="card-editor-header"><span className="card-editor-label">Edit Text</span><button type="button" className="card-editor-close" onClick={save} aria-label="Save and close">✕</button></div>
     <div className="card-editor-field"><label>Text</label><textarea autoFocus className="card-editor-textarea" rows={4} value={text} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') save(); e.stopPropagation(); }} /></div>
     <div className="card-editor-field"><label>Font size</label><input className="card-editor-input" type="number" min={8} max={96} value={fontSize} onChange={e => setFontSize(Number(e.target.value))} /></div>
     <div className="card-editor-field"><label>Color</label><div className="text-color-control"><input className="text-color-picker" type="color" value={color} aria-label={`Text color: ${getColorName(color)}`} onChange={e => setColor(e.target.value)} /><div className="text-color-value"><span className="text-color-swatch" style={{ backgroundColor: color }} /><strong>{getColorName(color)}</strong><code>{color.toUpperCase()}</code></div></div></div>

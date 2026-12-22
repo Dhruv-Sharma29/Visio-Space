@@ -134,7 +134,6 @@ export interface BoardStore {
   setFollowingUserId: (userId: string | null) => void;
 
   // Realtime Sync
-  applyRemoteBoardUpdate: (state: BoardState) => void;
 
   // Serialization
   exportToJSON: () => BoardState;

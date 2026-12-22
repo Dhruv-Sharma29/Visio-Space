@@ -5,12 +5,11 @@
   justify-content: center;
   padding: clamp(16px, 3vh, 32px) 16px;
   box-sizing: border-box;
-  background:
-    radial-gradient(circle at 50% 25%, rgba(var(--gold-rgb), 0.08), transparent 50%),
-    radial-gradient(circle at 80% 80%, rgba(var(--brand-rgb), 0.06), transparent 45%),
-    var(--chrome-bg-alt);
-  color: var(--chrome-fg);
-  font-family: 'Inter', -apple-system, sans-serif;
+  background-color: var(--pg-canvas);
+  background-image: radial-gradient(var(--pg-grid-dot) 1.5px, transparent 1.5px);
+  background-size: 26px 26px;
+  color: var(--pg-ink);
+  font-family: var(--font-ui);
   overflow-y: auto;
 }
 
@@ -21,55 +20,49 @@
   padding: clamp(20px, 3.5vh, 28px) clamp(18px, 4vw, 28px);
   display: flex;
   flex-direction: column;
-  border-radius: 12px;
-  border: 1px solid rgba(var(--gold-rgb), 0.22);
-  background: var(--chrome-bg);
-  box-shadow:
-    0 16px 40px rgba(0, 0, 0, 0.5),
-    0 2px 8px rgba(0, 0, 0, 0.25);
-  animation: onboardingFade 0.25s ease-out;
+  border-radius: var(--pg-r-modal);
+  border: var(--pg-border);
+  background: var(--pg-surface);
+  box-shadow: var(--pg-shadow-lg);
   overflow-y: auto;
 }
 
-@keyframes onboardingFade {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .onboarding-logo {
-  width: 32px;
-  height: 32px;
-  margin-bottom: 8px;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 10px;
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  background: var(--pg-surface-alt);
 }
 
 .onboarding-kicker {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: var(--pg-r-pill);
+  background: var(--pg-highlight);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--gold);
+  letter-spacing: 0.06em;
+  color: var(--pg-ink);
   margin: 0;
 }
 
 .onboarding-title {
-  font-family: Georgia, serif;
-  font-size: 22px;
-  font-weight: 700;
-  margin: 4px 0 0;
-  color: var(--chrome-fg-strong);
-  letter-spacing: -0.02em;
+  font-family: var(--font-ui);
+  font-size: 24px;
+  font-weight: 800;
+  margin: 6px 0 0;
+  color: var(--pg-ink);
+  letter-spacing: -0.015em;
 }
 
 .onboarding-subtitle {
-  color: rgba(var(--chrome-fg-rgb), 0.7);
+  color: var(--pg-muted);
   line-height: 1.45;
-  font-size: 12.5px;
+  font-size: 13.5px;
+  font-weight: 600;
   margin: 6px 0 0;
 }
 
@@ -84,27 +77,31 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 12px;
-  color: rgba(var(--chrome-fg-rgb), 0.85);
-  font-weight: 500;
+  font-size: 13px;
+  color: var(--pg-ink);
+  font-weight: 700;
 }
 
 .onboarding-form input {
   box-sizing: border-box;
   width: 100%;
   padding: 9px 12px;
-  border: 1px solid rgba(var(--chrome-fg-rgb), 0.2);
-  border-radius: 7px;
-  background: var(--chrome-bg-alt);
-  color: #fff8ea;
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  background: var(--pg-surface);
+  color: var(--pg-ink);
   font: inherit;
-  font-size: 13px;
-  transition: border-color 0.15s ease;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .onboarding-form input:focus {
-  border-color: var(--gold);
   outline: none;
+}
+
+.onboarding-form input:focus-visible {
+  outline: 3px solid var(--pg-highlight);
+  outline-offset: 2px;
 }
 
 .onboarding-label-row {
@@ -114,21 +111,21 @@
 }
 
 .onboarding-status {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .onboarding-status.checking {
-  color: rgba(var(--chrome-fg-rgb), 0.5);
+  color: var(--pg-muted);
 }
 
 .onboarding-status.available {
-  color: var(--success-text);
+  color: var(--pg-text-success);
 }
 
 .onboarding-status.taken,
 .onboarding-status.invalid {
-  color: var(--danger-text);
+  color: var(--pg-text-danger);
 }
 
 .onboarding-username-field {
@@ -140,9 +137,9 @@
 .onboarding-username-at {
   position: absolute;
   left: 12px;
-  color: rgba(var(--chrome-fg-rgb), 0.45);
-  font-weight: 600;
-  font-size: 13.5px;
+  color: var(--pg-muted);
+  font-weight: 800;
+  font-size: 14px;
   pointer-events: none;
 }
 
@@ -151,52 +148,70 @@
 }
 
 .onboarding-username-input.input-success {
-  border-color: rgba(var(--success-rgb), 0.6);
+  border-color: var(--pg-success);
 }
 
 .onboarding-username-input.input-error {
-  border-color: rgba(var(--danger-alt-rgb), 0.6);
+  border-color: var(--pg-danger);
 }
 
 .onboarding-field-error {
-  font-size: 11px;
-  color: var(--danger-text);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pg-text-danger);
   margin-top: 2px;
 }
 
 .onboarding-hint {
-  font-size: 11px;
-  color: rgba(var(--chrome-fg-rgb), 0.45);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pg-muted);
   line-height: 1.35;
 }
 
 .onboarding-error-message {
   padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 11.5px;
+  border: var(--pg-border-thin);
+  border-radius: var(--pg-r-sm);
+  font-size: 12.5px;
+  font-weight: 600;
   line-height: 1.4;
-  background: rgba(var(--danger-alt-rgb), 0.14);
-  color: var(--danger-text);
-  border: 1px solid rgba(var(--danger-alt-rgb), 0.3);
+  background: var(--pg-danger-bg);
+  color: var(--pg-text-danger);
   margin: 2px 0 0;
 }
 
 .onboarding-submit-btn {
   margin-top: 6px;
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--gold);
-  color: var(--on-gold-text);
-  font-weight: 700;
-  font-size: 13.5px;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  background: var(--pg-accent);
+  color: var(--pg-on-accent);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 14.5px;
   cursor: pointer;
-  transition: opacity 0.15s ease, transform 0.1s ease;
+  box-shadow: var(--pg-shadow-sm);
 }
 
 .onboarding-submit-btn:hover:not(:disabled) {
-  opacity: 0.94;
-  transform: translateY(-1px);
+  background: var(--pg-accent-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .onboarding-submit-btn {
+    transition: transform var(--pg-ease), box-shadow var(--pg-ease);
+  }
+  .onboarding-submit-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--pg-shadow-md);
+  }
+  .onboarding-submit-btn:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: var(--pg-shadow-sm);
+  }
 }
 
 .onboarding-submit-btn:disabled {
@@ -214,15 +229,18 @@
 }
 
 .onboarding-account-info {
-  font-size: 11px;
-  color: rgba(var(--chrome-fg-rgb), 0.4);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pg-muted);
 }
 
 .onboarding-switch-btn {
   border: 0;
   background: none;
-  color: var(--gold);
-  font-size: 11.5px;
+  color: var(--pg-text-accent);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
   cursor: pointer;
   padding: 2px 0;
 }

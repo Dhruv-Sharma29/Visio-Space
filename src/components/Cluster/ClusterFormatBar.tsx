@@ -70,10 +70,7 @@ export const ClusterFormatBar: React.FC = () => {
             <button
               key={c}
               className={`cluster-color-btn ${isSelected ? 'active' : ''}`}
-              style={{
-                backgroundColor: theme.badgeBg,
-                borderColor: isSelected ? '#c0392b' : theme.border,
-              }}
+              style={{ backgroundColor: theme.badgeBg }}
               onClick={() => handleColorSelect(c)}
               title={c}
             />

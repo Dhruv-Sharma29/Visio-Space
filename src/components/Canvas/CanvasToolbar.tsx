@@ -56,12 +56,19 @@ export const CanvasToolbar: React.FC<CanvasToolbarProps> = ({ onOpenExport, onOp
     if (!toolbar) return;
     const isVertical = toolbarDock === 'left' || toolbarDock === 'right';
     const viewportSize = isVertical ? window.innerHeight : window.innerWidth;
+    // A vertical toolbar lives below the board header (which wraps on phones),
+    // scrolling if it doesn't fit, so it never covers the header's buttons.
+    const headerBottom = isVertical
+      ? document.querySelector('.canvas-top-bar')?.getBoundingClientRect().bottom ?? 0
+      : 0;
+    const start = headerBottom + 12;
+    toolbar.style.maxHeight = isVertical ? `${viewportSize - start - 12}px` : '';
     const toolbarSize = isVertical ? toolbar.offsetHeight : toolbar.offsetWidth;
     const desiredCenter = viewportSize * toolbarOffset / 100;
-    const minimumCenter = toolbarSize / 2 + 12;
+    const minimumCenter = start + toolbarSize / 2;
     const maximumCenter = viewportSize - toolbarSize / 2 - 12;
     const center = minimumCenter > maximumCenter
-      ? viewportSize / 2
+      ? (start + viewportSize - 12) / 2
       : Math.max(minimumCenter, Math.min(maximumCenter, desiredCenter));
     const safeOffset = Math.max(10, Math.min(90, center / viewportSize * 100));
     if (Math.abs(safeOffset - toolbarOffset) > 0.5) setToolbarPosition(toolbarDock, safeOffset);
@@ -70,7 +77,14 @@ export const CanvasToolbar: React.FC<CanvasToolbarProps> = ({ onOpenExport, onOp
   useEffect(() => {
     clampToolbarPosition();
     window.addEventListener('resize', clampToolbarPosition);
-    return () => window.removeEventListener('resize', clampToolbarPosition);
+    // The header wraps and grows as its content loads (title, presence, badges).
+    const header = document.querySelector('.canvas-top-bar');
+    const observer = header && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(clampToolbarPosition) : null;
+    if (header) observer?.observe(header);
+    return () => {
+      window.removeEventListener('resize', clampToolbarPosition);
+      observer?.disconnect();
+    };
   }, [clampToolbarPosition]);
 
   useEffect(() => () => dragCleanup.current?.(), []);

@@ -1,3 +1,4 @@
+import { track } from '../services/analyticsService';
 import type { StateCreator } from 'zustand';
 import type { BoardStore } from './boardStoreTypes';
 import type { Card, Shape, Connector, Cluster } from '../types/board';
@@ -10,6 +11,7 @@ type Actions = Pick<BoardStore, 'addCluster' | 'updateCluster' | 'deleteCluster'
 export const createClusterActions: StateCreator<BoardStore, [], [], Actions> = (set, get) => ({
   // ── Cluster Actions ─────────────────────────────────────────────
   addCluster: (x, y, width = 320, height = 220, label = 'New Group', color = 'slate') => {
+    track('cluster_created');
     const id = uuidv4();
     get().pushHistory();
     if (get().soundEnabled) {
@@ -117,6 +119,7 @@ export const createClusterActions: StateCreator<BoardStore, [], [], Actions> = (
       activeTool: 'select',
     }));
 
+    track('cluster_created');
     return id;
   },
 

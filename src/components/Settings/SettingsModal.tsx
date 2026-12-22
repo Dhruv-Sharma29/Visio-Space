@@ -6,6 +6,8 @@ import { workspaceService, type Workspace } from '../../services/workspaceServic
 import { useBoardStore } from '../../store/boardStore';
 import { applyTheme, getStoredTheme, type ThemeId } from '../../utils/theme';
 import { IconUser, IconPalette, IconFolder, IconBell, IconLock } from '../Icons/Icons';
+import { accountService } from '../../services/accountService';
+import { PrivacyNote } from '../Privacy/PrivacyNote';
 import './SettingsModal.css';
 
 interface SettingsModalProps {
@@ -65,6 +67,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [passwordStatus, setPasswordStatus] = useState('');
   const [passwordError, setPasswordError] = useState('');
 
+  // Your data
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [dataError, setDataError] = useState('');
+
   const modalRef = useRef<HTMLDivElement>(null);
 
   // Sync profile data on open
@@ -119,11 +127,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !privacyOpen) onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, privacyOpen]);
 
   if (!isOpen) return null;
 
@@ -199,6 +207,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     user?.identities?.some(id => id.provider === 'google');
 
   return (
+    <>
     <div className="settings-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
       <div
         ref={modalRef}
@@ -416,8 +425,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     onClick={() => selectTheme('dark-paper')}
                   >
                     <div className="settings-theme-swatch dark-paper" />
-                    <span className="settings-theme-name">Dark Paper (Default)</span>
-                    <span className="settings-theme-desc">Warm espresso background with paper-textured notes.</span>
+                    <span className="settings-theme-name">Playful (Default)</span>
+                    <span className="settings-theme-desc">Bright sticky notes, ink outlines and bold shadows.</span>
                   </div>
 
                   <div
@@ -425,8 +434,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     onClick={() => selectTheme('parchment-light')}
                   >
                     <div className="settings-theme-swatch parchment-light" />
-                    <span className="settings-theme-name">Parchment Light</span>
-                    <span className="settings-theme-desc">Editorial newsprint with soft cream tones.</span>
+                    <span className="settings-theme-name">Calm</span>
+                    <span className="settings-theme-desc">Softer ink and pastel accents for long sessions.</span>
                   </div>
 
                   <div
@@ -434,8 +443,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     onClick={() => selectTheme('high-contrast')}
                   >
                     <div className="settings-theme-swatch high-contrast" />
-                    <span className="settings-theme-name">High Contrast</span>
-                    <span className="settings-theme-desc">Deep carbon contrast with crisp geometric accents.</span>
+                    <span className="settings-theme-name">High contrast</span>
+                    <span className="settings-theme-desc">Pure black on white with heavier outlines.</span>
                   </div>
                 </div>
 
@@ -644,7 +653,77 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                 <div className="settings-divider" />
 
-                {/* Danger Zone: Sign out and delete */}
+                {/* Your data: export, privacy note, account deletion */}
+                <div className="settings-field">
+                  <span className="settings-toggle-title">Your Data</span>
+                  <p className="settings-toggle-sub">
+                    Download your profile, the boards you created and your comments as a JSON file.
+                  </p>
+                  {dataError && <div className="settings-alert error">{dataError}</div>}
+                  <div className="settings-data-actions">
+                    <button
+                      type="button"
+                      className="settings-secondary-btn"
+                      onClick={() => {
+                        setDataError('');
+                        accountService.downloadMyData(user?.id).catch(() => setDataError('Could not export your data. Try again.'));
+                      }}
+                    >
+                      Download my data
+                    </button>
+                    <button type="button" className="settings-secondary-btn" onClick={() => setPrivacyOpen(true)}>
+                      Privacy note
+                    </button>
+                  </div>
+                </div>
+
+                <div className="settings-divider" />
+
+                <form
+                  className="settings-field"
+                  onSubmit={async e => {
+                    e.preventDefault();
+                    if (!user || deleteConfirm.trim().toLowerCase() !== 'delete my account') return;
+                    setDeleting(true);
+                    setDataError('');
+                    try {
+                      await accountService.deleteMyAccount(user.id);
+                      onClose();
+                      window.location.hash = '';
+                    } catch {
+                      setDataError('Could not delete your account. Nothing was removed if this keeps failing; try again later.');
+                    } finally {
+                      setDeleting(false);
+                    }
+                  }}
+                >
+                  <span className="settings-danger-title">Delete my account</span>
+                  <p className="settings-toggle-sub">
+                    Permanently deletes the boards you created (for everyone on them), your comments, notifications,
+                    memberships, profile and login. Boards owned by others stay. This cannot be undone, so download
+                    your data first. Type <strong>delete my account</strong> to confirm.
+                  </p>
+                  <input
+                    type="text"
+                    value={deleteConfirm}
+                    onChange={e => setDeleteConfirm(e.target.value)}
+                    placeholder="delete my account"
+                    aria-label="Type delete my account to confirm"
+                    autoComplete="off"
+                    disabled={deleting}
+                  />
+                  <button
+                    type="submit"
+                    className="settings-secondary-btn settings-delete-btn"
+                    disabled={deleting || deleteConfirm.trim().toLowerCase() !== 'delete my account'}
+                  >
+                    {deleting ? 'Deleting…' : 'Delete my account'}
+                  </button>
+                </form>
+
+                <div className="settings-divider" />
+
+                {/* Danger Zone: Sign out */}
                 <div className="settings-danger-zone">
                   <div>
                     <span className="settings-danger-title">Sign Out</span>
@@ -667,5 +746,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
       </div>
     </div>
+    {privacyOpen && <PrivacyNote onClose={() => setPrivacyOpen(false)} />}
+    </>
   );
 };

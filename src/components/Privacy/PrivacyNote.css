@@ -1,0 +1,110 @@
+/* Privacy note and feedback dialogs reuse the share modal's frame (ShareModal.css). */
+.share-modal-overlay.privacy-overlay {
+  z-index: 1100;
+}
+
+.share-modal-body.privacy-body {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--pg-ink);
+}
+
+.privacy-body h3 {
+  margin: 16px 0 4px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--pg-ink);
+}
+
+.privacy-body h3:first-child {
+  margin-top: 0;
+}
+
+.privacy-body p,
+.privacy-body ul {
+  margin: 0 0 6px;
+}
+
+.privacy-body ul {
+  padding-left: 18px;
+}
+
+.privacy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.privacy-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--pg-text-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.privacy-link-btn:focus-visible {
+  outline: 3px solid var(--pg-highlight);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.feedback-textarea {
+  width: 100%;
+  min-height: 120px;
+  resize: vertical;
+  box-sizing: border-box;
+  background: var(--pg-surface);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  padding: 10px 12px;
+  color: var(--pg-ink);
+  font: 600 14px var(--font-ui);
+}
+
+.feedback-textarea::placeholder {
+  color: var(--pg-muted);
+}
+
+.feedback-textarea:focus {
+  outline: 3px solid var(--pg-highlight);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .feedback-textarea { font-size: 16px; }
+}
+
+.feedback-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pg-ink);
+}
+
+.feedback-check input {
+  accent-color: var(--pg-accent);
+}
+
+.feedback-hint {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pg-muted);
+}
+
+.share-modal-body.feedback-body {
+  gap: 8px;
+}

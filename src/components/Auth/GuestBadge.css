@@ -2,99 +2,84 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   user-select: none;
-  font-family: 'Inter', -apple-system, sans-serif;
-  animation: guestFadeIn 0.3s ease-out;
+  font-family: var(--font-ui);
   flex-shrink: 0;
-}
-
-@keyframes guestFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .guest-badge-pill {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px;
-  background: rgba(var(--chrome-bg-rgb), 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(var(--gold-rgb), 0.3);
-  border-radius: 9999px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  min-height: 34px;
+  padding: 5px 12px;
+  background: var(--pg-highlight);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-pill);
   cursor: default;
 }
 
 .guest-badge-dot {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: #e5a93c;
-  box-shadow: 0 0 8px rgba(229, 169, 60, 0.8);
-  animation: guestDotPulse 2s infinite ease-in-out;
-}
-
-@keyframes guestDotPulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.25);
-    opacity: 0.75;
-  }
+  background: var(--pg-accent);
+  border: var(--pg-border-thin);
 }
 
 .guest-badge-label {
   font-size: 12px;
-  font-weight: 700;
-  color: var(--chrome-fg);
-  letter-spacing: 0.02em;
+  font-weight: 800;
+  color: var(--pg-ink);
 }
 
 .guest-badge-sub {
-  font-size: 11px;
-  color: rgba(var(--chrome-fg-rgb), 0.55);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pg-ink-soft);
 }
 
 .guest-badge-action {
+  min-height: 34px;
   padding: 6px 14px;
-  border: 1px solid rgba(var(--gold-rgb), 0.45);
-  border-radius: 9999px;
-  background: rgba(var(--gold-rgb), 0.15);
-  color: var(--gold-strong);
-  font-size: 12px;
-  font-weight: 600;
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  /* Secondary: Share is the one orange action in the board header. */
+  background: var(--pg-surface);
+  color: var(--pg-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
   cursor: pointer;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: all 0.18s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--pg-shadow-sm);
 }
 
 .guest-badge-action:hover {
-  background: var(--gold);
-  color: var(--on-gold-text);
-  border-color: var(--gold);
-  box-shadow: 0 4px 12px rgba(var(--gold-rgb), 0.35);
-  transform: translateY(-1px);
+  background: var(--pg-highlight);
 }
 
-.guest-badge-action:active {
-  transform: translateY(0);
+@media (prefers-reduced-motion: no-preference) {
+  .guest-badge-action {
+    transition: transform var(--pg-ease), box-shadow var(--pg-ease);
+  }
+  .guest-badge-action:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--pg-shadow-md);
+  }
+  .guest-badge-action:active {
+    transform: translate(1px, 1px);
+    box-shadow: var(--pg-shadow-sm);
+  }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 1280px) {
   .guest-badge-sub {
     display: none;
   }
+}
+
+/* On phones the header is crowded: Sign In alone says this is a guest session. */
+@media (max-width: 480px) {
+  .guest-badge-pill { display: none; }
 }

@@ -54,7 +54,7 @@ export const TemplateModal: React.FC<TemplateModalProps> = ({ isOpen, onClose })
             </span>
             <h2 className="template-modal-title">Sensemaking Templates</h2>
           </div>
-          <button className="template-modal-close" onClick={onClose} title="Close (Esc)">✕</button>
+          <button className="template-modal-close" onClick={onClose} title="Close (Esc)" aria-label="Close">✕</button>
         </div>
 
         <div className="template-modal-content">

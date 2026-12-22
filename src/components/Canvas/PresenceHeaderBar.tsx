@@ -47,10 +47,7 @@ export const PresenceHeaderBar: React.FC = () => {
               key={user.userId}
               type="button"
               className={`presence-avatar-btn ${isFollowing ? 'following' : ''}`}
-              style={{
-                borderColor: user.color,
-                boxShadow: isFollowing ? `0 0 0 2px #d6a85f, 0 0 8px ${user.color}` : undefined,
-              }}
+              style={{ backgroundColor: user.color }}
               onClick={() => handleAvatarClick(user.userId)}
               title={
                 isFollowing
@@ -63,7 +60,7 @@ export const PresenceHeaderBar: React.FC = () => {
               ) : user.avatarUrl ? (
                 <img src={user.avatarUrl} alt={displayName} className="presence-avatar-img" />
               ) : (
-                <span className="presence-avatar-initial" style={{ color: user.color }}>
+                <span className="presence-avatar-initial">
                   {initial}
                 </span>
               )}

@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useState, useRef } from 'react';
+import { useEffect, useCallback, useState } from 'react';
 import { InfiniteCanvas } from './components/Canvas/InfiniteCanvas';
 import { CanvasToolbar } from './components/Canvas/CanvasToolbar';
 import { CardEditor } from './components/Card/CardEditor';
@@ -28,6 +28,7 @@ import { realtimeService } from './services/realtimeService';
 import { PresenceHeaderBar } from './components/Canvas/PresenceHeaderBar';
 import { FollowBanner } from './components/Canvas/FollowBanner';
 import { ShareModal } from './components/ShareModal/ShareModal';
+import { FeedbackModal } from './components/Feedback/FeedbackModal';
 import { sharingService } from './services/sharingService';
 import { CommentPinsOverlay } from './components/Comments/CommentPinsOverlay';
 import { CommentThreadPopover } from './components/Comments/CommentThreadPopover';
@@ -37,6 +38,10 @@ import { VersionHistoryDrawer } from './components/VersionHistory/VersionHistory
 import { ActivityDrawer } from './components/ActivityLog/ActivityDrawer';
 import { notificationService } from './services/notificationService';
 import { commentService } from './services/commentService';
+import { BoardSync, type SyncStore, type SyncStatus } from './sync/boardSync';
+import { createBoardPersistence } from './sync/boardPersistence';
+import { undoDelegate } from './sync/undoDelegate';
+import { setAnalyticsBoard } from './services/analyticsService';
 import type { Tool, InAppNotification, CommentItem, SearchMatch, BoardState } from './types/board';
 import './App.css';
 
@@ -111,6 +116,7 @@ function App({ boardId, onBackToDashboard }: AppProps = {}) {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [notificationDrawerOpen, setNotificationDrawerOpen] = useState(false);
   const [unreadNotifsCount, setUnreadNotifsCount] = useState(0);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -120,9 +126,8 @@ function App({ boardId, onBackToDashboard }: AppProps = {}) {
   const [activeCommentId, setActiveCommentId] = useState<string | null>(null);
   const [draftComment, setDraftComment] = useState<{ x: number; y: number; cardId?: string | null } | null>(null);
   const [boardTitle, setBoardTitle] = useState('Untitled Board');
-  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'local'>('saved');
+  const [saveStatus, setSaveStatus] = useState<SyncStatus | 'local' | 'loading'>('loading');
   const { user, profile } = useAuth();
-  const isInitialLoad = useRef(true);
 
   const [guestId] = useState<string>(() => {
     if (typeof window === 'undefined') return '';
@@ -144,30 +149,67 @@ function App({ boardId, onBackToDashboard }: AppProps = {}) {
     notificationService.getUnreadCount(effectiveUserId).then(setUnreadNotifsCount);
   }, [effectiveUserId, notificationDrawerOpen]);
 
-  // Resolve user role for the current board
-  useEffect(() => {
-    if (!boardId) return;
-    const { token, role: queryRole } = getHashParams();
-    sharingService.resolveUserRole(boardId, user?.id, token, queryRole).then(role => {
-      setCurrentRole(role);
-    });
-  }, [boardId, user?.id, setCurrentRole]);
-
-  // Load board if boardId is passed
+  // Load the board, resolve the role, then go live on its shared document.
+  // The board stays read-only until the document is loaded, so nothing typed
+  // during loading can be overwritten by the stored version.
+  const userId = user?.id;
   useEffect(() => {
     if (!boardId) return;
     let active = true;
-    isInitialLoad.current = true;
-    boardService.getBoard(boardId).then(({ summary, state }) => {
+    let sync: BoardSync | null = null;
+    const { token, role: queryRole } = getHashParams();
+    const store = useBoardStore.getState();
+    store.setCurrentRole('viewer');
+    setAnalyticsBoard(boardId);
+    setSaveStatus('loading');
+
+    (async () => {
+      const [{ summary, state }, role] = await Promise.all([
+        boardService.getBoard(boardId),
+        sharingService.resolveUserRole(boardId, userId, token, queryRole),
+      ]);
       if (!active) return;
       setBoardTitle(summary.title);
-      useBoardStore.getState().importFromJSON(state);
-      setSaveStatus(user ? 'saved' : 'local');
-    });
+      store.importFromJSON(state);
+
+      // Signed-out visitors can't write to cloud boards, whatever the link says.
+      const isCloud = !boardId.startsWith('board-');
+      const mayWrite = (role === 'owner' || role === 'editor') && (!isCloud || Boolean(userId));
+      sync = new BoardSync(useBoardStore as unknown as SyncStore, {
+        send: message => realtimeService.sendSync(message),
+        onMessage: listener => realtimeService.onSync(listener),
+        onReconnect: listener => realtimeService.onReconnect(listener),
+      }, createBoardPersistence(boardId), {
+        canEdit: () => mayWrite,
+        onStatus: status => setSaveStatus(status === 'saved' && !userId ? 'local' : status),
+      });
+
+      for (let attempt = 0; active; attempt++) {
+        try {
+          await sync.start();
+          break;
+        } catch (err) {
+          console.warn('[App] board document failed to load, retrying:', err);
+          setSaveStatus('offline');
+          await new Promise(resolve => setTimeout(resolve, Math.min(30_000, 1000 * 2 ** attempt)));
+        }
+      }
+      if (!active) return;
+      const live = sync;
+      undoDelegate.undo = () => live.undo();
+      undoDelegate.redo = () => live.redo();
+      setCurrentRole(role);
+      setSaveStatus(userId ? 'saved' : 'local');
+    })();
+
     return () => {
       active = false;
+      undoDelegate.undo = undefined;
+      undoDelegate.redo = undefined;
+      setAnalyticsBoard(null);
+      void sync?.stop();
     };
-  }, [boardId, user]);
+  }, [boardId, userId, setCurrentRole]);
 
   // Load comments for pins and search indexing
   useEffect(() => {
@@ -191,37 +233,6 @@ function App({ boardId, onBackToDashboard }: AppProps = {}) {
     };
   }, [boardId]);
 
-  // Debounced auto-save and realtime broadcast
-  useEffect(() => {
-    if (!boardId) return;
-    if (!canEdit()) return;
-    if (isInitialLoad.current) {
-      isInitialLoad.current = false;
-      return;
-    }
-
-    const currentState = {
-      cards,
-      shapes,
-      connectors,
-      clusters,
-      textItems,
-      voteDots,
-      images,
-    };
-
-    // Broadcast immediate live update to active peers
-    realtimeService.broadcastBoardUpdate(currentState);
-
-    setSaveStatus('saving');
-    const timer = setTimeout(async () => {
-      await boardService.saveBoardState(boardId, currentState);
-      setSaveStatus(user ? 'saved' : 'local');
-    }, 1200);
-
-    return () => clearTimeout(timer);
-  }, [cards, shapes, connectors, clusters, textItems, voteDots, images, boardId, user]);
-
   // Join board realtime presence & multiplayer room
   useEffect(() => {
     if (!boardId) return;
@@ -237,15 +248,6 @@ function App({ boardId, onBackToDashboard }: AppProps = {}) {
       realtimeService.leaveBoard();
     };
   }, [boardId, effectiveUserId, currentUserName, currentUserAvatar, profile, user]);
-
-  // Listen for remote peer board updates
-  useEffect(() => {
-    if (!boardId) return;
-
-    return realtimeService.onBoardUpdate(({ state }) => {
-      useBoardStore.getState().applyRemoteBoardUpdate(state);
-    });
-  }, [boardId]);
 
   const handleTitleChange = async (newTitle: string) => {
     if (!canEdit()) return;
@@ -297,13 +299,10 @@ function App({ boardId, onBackToDashboard }: AppProps = {}) {
     }
   }, []);
 
+  // The restored board reaches collaborators and storage through the shared document.
   const handleRestoreState = useCallback((restoredState: BoardState) => {
     useBoardStore.getState().importFromJSON(restoredState);
-    if (boardId) {
-      boardService.saveBoardState(boardId, restoredState);
-      realtimeService.broadcastBoardUpdate(restoredState);
-    }
-  }, [boardId]);
+  }, []);
 
   // ─── Keyboard shortcuts ────────────────────────────────────────
   const handleKeyDown = useCallback(
@@ -618,6 +617,8 @@ function App({ boardId, onBackToDashboard }: AppProps = {}) {
               {saveStatus === 'saving' && 'Saving…'}
               {saveStatus === 'saved' && 'Saved ✓'}
               {saveStatus === 'local' && 'Local saved ✓'}
+              {saveStatus === 'loading' && 'Loading…'}
+              {saveStatus === 'offline' && 'Offline: retrying…'}
             </span>
           )}
           <button
@@ -658,6 +659,15 @@ function App({ boardId, onBackToDashboard }: AppProps = {}) {
             {unreadNotifsCount > 0 && (
               <span className="notif-badge">{unreadNotifsCount > 9 ? '9+' : unreadNotifsCount}</span>
             )}
+          </button>
+          <button
+            type="button"
+            className="canvas-notif-btn"
+            onClick={() => setFeedbackOpen(true)}
+            title="Tell the maintainers what broke or confused you"
+            style={{ fontSize: 12, fontWeight: 600 }}
+          >
+            Feedback
           </button>
           <button
             type="button"
@@ -859,7 +869,8 @@ function App({ boardId, onBackToDashboard }: AppProps = {}) {
       <Minimap />
 
       {/* Export Modal */}
-      <ExportModal isOpen={exportOpen} onClose={() => setExportOpen(false)} />
+      {/* Mounted per opening so the title starts as the board's current name. */}
+      {exportOpen && <ExportModal isOpen onClose={() => setExportOpen(false)} boardTitle={boardTitle} />}
 
       {/* Sensemaking Templates Modal */}
       <TemplateModal isOpen={templatesOpen} onClose={() => setTemplatesOpen(false)} />
@@ -877,6 +888,8 @@ function App({ boardId, onBackToDashboard }: AppProps = {}) {
       {authModalOpen && (
         <AuthScreen isModal onClose={() => setAuthModalOpen(false)} />
       )}
+
+      {feedbackOpen && <FeedbackModal boardId={boardId} onClose={() => setFeedbackOpen(false)} />}
 
       {/* Settings Modal */}
       <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />

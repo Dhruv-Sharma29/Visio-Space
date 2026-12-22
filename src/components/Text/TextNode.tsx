@@ -31,7 +31,8 @@ export const TextNode: React.FC<Props> = ({ item, isSelected: _isSelected, onSel
         width={item.width}
         fontSize={item.fontSize}
         fill={item.color}
-        fontFamily="Inter, sans-serif"
+        fontFamily="'Nunito Variable', Nunito, system-ui, sans-serif"
+        fontStyle="600"
         padding={4}
         wrap="word"
       />

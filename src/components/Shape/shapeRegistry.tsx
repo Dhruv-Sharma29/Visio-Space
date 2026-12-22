@@ -17,7 +17,12 @@ export interface ShapeRenderProps {
   strokeWidth: number;
   width: number;
   height: number;
+  /** Hard 3px ink offset shadow (Direction C). Off for halo/ghost passes. */
+  shadow?: boolean;
 }
+
+const HARD_SHADOW = { shadowColor: '#1d1a2f', shadowOffsetX: 3, shadowOffsetY: 3, shadowBlur: 0, shadowOpacity: 1 };
+const shadowProps = (on?: boolean) => (on ? HARD_SHADOW : {});
 
 export interface ShapeDefinition {
   type: ShapeType;
@@ -36,14 +41,15 @@ export const SHAPE_DEFINITIONS: Record<ShapeType, ShapeDefinition> = {
     icon: IconRectangle,
     defaultWidth: 160,
     defaultHeight: 110,
-    renderKonvaShape: ({ width, height, fill, stroke, strokeWidth }) => (
+    renderKonvaShape: ({ width, height, fill, stroke, strokeWidth, shadow }) => (
       <Rect
         width={width}
         height={height}
         fill={fill}
         stroke={stroke}
         strokeWidth={strokeWidth}
-        cornerRadius={4}
+        {...shadowProps(shadow)}
+        cornerRadius={14}
       />
     ),
     getAnchorPoint: (shape) => ({
@@ -57,7 +63,7 @@ export const SHAPE_DEFINITIONS: Record<ShapeType, ShapeDefinition> = {
     icon: IconCircle,
     defaultWidth: 130,
     defaultHeight: 130,
-    renderKonvaShape: ({ width, height, fill, stroke, strokeWidth }) => (
+    renderKonvaShape: ({ width, height, fill, stroke, strokeWidth, shadow }) => (
       <Ellipse
         x={width / 2}
         y={height / 2}
@@ -66,6 +72,7 @@ export const SHAPE_DEFINITIONS: Record<ShapeType, ShapeDefinition> = {
         fill={fill}
         stroke={stroke}
         strokeWidth={strokeWidth}
+        {...shadowProps(shadow)}
       />
     ),
     getAnchorPoint: (shape) => ({
@@ -79,7 +86,7 @@ export const SHAPE_DEFINITIONS: Record<ShapeType, ShapeDefinition> = {
     icon: IconTriangle,
     defaultWidth: 140,
     defaultHeight: 120,
-    renderKonvaShape: ({ width, height, fill, stroke, strokeWidth }) => {
+    renderKonvaShape: ({ width, height, fill, stroke, strokeWidth, shadow }) => {
       const points = [width / 2, 0, width, height, 0, height];
       return (
         <Line
@@ -88,6 +95,7 @@ export const SHAPE_DEFINITIONS: Record<ShapeType, ShapeDefinition> = {
           fill={fill}
           stroke={stroke}
           strokeWidth={strokeWidth}
+          {...shadowProps(shadow)}
           lineJoin="round"
         />
       );
@@ -103,7 +111,7 @@ export const SHAPE_DEFINITIONS: Record<ShapeType, ShapeDefinition> = {
     icon: IconDiamond,
     defaultWidth: 140,
     defaultHeight: 140,
-    renderKonvaShape: ({ width, height, fill, stroke, strokeWidth }) => {
+    renderKonvaShape: ({ width, height, fill, stroke, strokeWidth, shadow }) => {
       const points = [
         width / 2, 0,
         width, height / 2,
@@ -117,6 +125,7 @@ export const SHAPE_DEFINITIONS: Record<ShapeType, ShapeDefinition> = {
           fill={fill}
           stroke={stroke}
           strokeWidth={strokeWidth}
+          {...shadowProps(shadow)}
           lineJoin="round"
         />
       );
@@ -132,7 +141,7 @@ export const SHAPE_DEFINITIONS: Record<ShapeType, ShapeDefinition> = {
     icon: IconStar,
     defaultWidth: 140,
     defaultHeight: 140,
-    renderKonvaShape: ({ width, height, fill, stroke, strokeWidth }) => {
+    renderKonvaShape: ({ width, height, fill, stroke, strokeWidth, shadow }) => {
       const minDim = Math.min(width, height);
       return (
         <Star
@@ -144,6 +153,7 @@ export const SHAPE_DEFINITIONS: Record<ShapeType, ShapeDefinition> = {
           fill={fill}
           stroke={stroke}
           strokeWidth={strokeWidth}
+          {...shadowProps(shadow)}
           lineJoin="round"
         />
       );
@@ -159,7 +169,7 @@ export const SHAPE_DEFINITIONS: Record<ShapeType, ShapeDefinition> = {
     icon: IconHexagon,
     defaultWidth: 150,
     defaultHeight: 130,
-    renderKonvaShape: ({ width, height, fill, stroke, strokeWidth }) => {
+    renderKonvaShape: ({ width, height, fill, stroke, strokeWidth, shadow }) => {
       const points = [
         width * 0.25, 0,
         width * 0.75, 0,
@@ -175,6 +185,7 @@ export const SHAPE_DEFINITIONS: Record<ShapeType, ShapeDefinition> = {
           fill={fill}
           stroke={stroke}
           strokeWidth={strokeWidth}
+          {...shadowProps(shadow)}
           lineJoin="round"
         />
       );

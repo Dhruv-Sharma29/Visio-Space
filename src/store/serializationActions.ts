@@ -7,7 +7,7 @@ import { normalizeBoardState } from '../utils/boardValidation';
 import { combineBoardsForImport } from '../utils/multiBoardLayout';
 import { recalculateClusters, getMaxZIndex } from './boardStoreHelpers';
 
-type Actions = Pick<BoardStore, 'exportToJSON' | 'importFromJSON' | 'importMultipleBoards' | 'loadTemplate' | 'applyRemoteBoardUpdate' | 'clearBoard'>;
+type Actions = Pick<BoardStore, 'exportToJSON' | 'importFromJSON' | 'importMultipleBoards' | 'loadTemplate' | 'clearBoard'>;
 
 export const createSerializationActions: StateCreator<BoardStore, [], [], Actions> = (set, get) => ({
   // ── Serialization ───────────────────────────────────────────────
@@ -233,73 +233,6 @@ export const createSerializationActions: StateCreator<BoardStore, [], [], Action
       editingShapeId: null,
       editingClusterId: null,
       confirmDeleteCluster: null,
-    });
-  },
-
-  applyRemoteBoardUpdate: (remoteState) => {
-    const safeState = normalizeBoardState(remoteState);
-    const {
-      editingCardId,
-      editingShapeId,
-      editingTextId,
-      editingClusterId,
-      editingConnectorId,
-      cards: localCards,
-      shapes: localShapes,
-      textItems: localTextItems,
-      clusters: localClusters,
-      connectors: localConnectors,
-    } = get();
-
-    // Preserve local elements currently being edited so remote sync doesn't stomp active editing
-    const updatedCards = safeState.cards.map((c) => {
-      if (editingCardId === c.id) {
-        const local = localCards.find((lc) => lc.id === c.id);
-        return local || c;
-      }
-      return c;
-    });
-
-    const updatedShapes = safeState.shapes.map((s) => {
-      if (editingShapeId === s.id) {
-        const local = localShapes.find((ls) => ls.id === s.id);
-        return local || s;
-      }
-      return s;
-    });
-
-    const updatedTextItems = (safeState.textItems || []).map((t) => {
-      if (editingTextId === t.id) {
-        const local = localTextItems.find((lt) => lt.id === t.id);
-        return local || t;
-      }
-      return t;
-    });
-
-    const updatedClusters = (safeState.clusters || []).map((cl) => {
-      if (editingClusterId === cl.id) {
-        const local = localClusters.find((lcl) => lcl.id === cl.id);
-        return local || cl;
-      }
-      return cl;
-    });
-
-    const updatedConnectors = (safeState.connectors || []).map((conn) => {
-      if (editingConnectorId === conn.id) {
-        const local = localConnectors.find((lc) => lc.id === conn.id);
-        return local || conn;
-      }
-      return conn;
-    });
-
-    set({
-      cards: updatedCards,
-      shapes: updatedShapes,
-      textItems: updatedTextItems,
-      clusters: updatedClusters,
-      connectors: updatedConnectors,
-      voteDots: safeState.voteDots || [],
-      images: safeState.images || [],
     });
   },
 

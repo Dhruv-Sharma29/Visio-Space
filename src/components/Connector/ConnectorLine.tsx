@@ -5,6 +5,10 @@ import { CONNECTOR_COLORS } from '../../types/board';
 import { useBoardStore } from '../../store/boardStore';
 import { getSmartAnchor, pointBox } from '../../utils/connectorGeometry';
 
+const INK = '#1d1a2f';
+const HALO = '#ffd84d';
+const FONT = "'Nunito Variable', Nunito, system-ui, sans-serif";
+
 interface ConnectorLineProps {
   connector: Connector;
   fromItem: Card | Shape | null;
@@ -70,7 +74,7 @@ export const ConnectorLine: React.FC<ConnectorLineProps> = ({
   const p2 = toItem ? getSmartAnchor(toBox, fromBox) : connector.toPoint!;
 
   const { points, midX, midY } = computeCurvePoints(p1.x, p1.y, p2.x, p2.y);
-  const strokeColor = CONNECTOR_COLORS[connector.color] || '#c0392b';
+  const strokeColor = CONNECTOR_COLORS[connector.color] || INK;
   const { setEditingConnectorId } = useBoardStore();
 
   const handleDoubleClick = (e: any) => {
@@ -112,32 +116,27 @@ export const ConnectorLine: React.FC<ConnectorLineProps> = ({
         hitStrokeWidth={24}
       />
 
-      {/* Visible string shadow for realistic 3D depth */}
-      <Line
-        points={points}
-        stroke="rgba(0, 0, 0, 0.18)"
-        strokeWidth={isSelected ? 3.5 : 2.5}
-        x={1.5}
-        y={2}
-        opacity={0.5}
-        lineCap="round"
-        lineJoin="round"
-        listening={false}
-      />
+      {/* Selection halo */}
+      {isSelected && (
+        <Line
+          points={points}
+          stroke={HALO}
+          strokeWidth={9}
+          lineCap="round"
+          lineJoin="round"
+          listening={false}
+        />
+      )}
 
       {/* Visible connector line */}
       <Line
         points={points}
         stroke={strokeColor}
-        strokeWidth={isSelected ? 3 : 2.2}
-        opacity={isSelected ? 1 : 0.9}
+        strokeWidth={isSelected ? 3 : 2}
         dash={connector.style === 'dashed' ? [8, 4] : undefined}
         lineCap="round"
         lineJoin="round"
         listening={false}
-        shadowColor={isSelected ? strokeColor : undefined}
-        shadowBlur={isSelected ? 10 : 0}
-        shadowOpacity={0.6}
       />
 
       {/* Midpoint Label Tag (textbox over yarn) */}
@@ -169,50 +168,31 @@ export const ConnectorLine: React.FC<ConnectorLineProps> = ({
             );
           }}
         >
-          {/* Paper tag shadow */}
-          <Rect
-            x={1.5}
-            y={2}
-            width={badgeWidth}
-            height={badgeHeight}
-            fill="rgba(0, 0, 0, 0.22)"
-            cornerRadius={4}
-            shadowBlur={4}
-            shadowOpacity={0.25}
-            listening={false}
-          />
-
-          {/* Paper tag body */}
+          {/* Label pill: white, ink outline, hard shadow */}
           <Rect
             width={badgeWidth}
             height={badgeHeight}
-            fill="#fffdfa"
-            stroke={isSelected ? strokeColor : '#cfbfad'}
-            strokeWidth={isSelected ? 1.8 : 1.2}
-            cornerRadius={4}
-          />
-
-          {/* Mini pin dot on the tag */}
-          <Rect
-            x={4}
-            y={badgeHeight / 2 - 2}
-            width={4}
-            height={4}
-            fill={strokeColor}
-            cornerRadius={2}
-            listening={false}
+            fill={isSelected ? HALO : '#ffffff'}
+            stroke={INK}
+            strokeWidth={2}
+            cornerRadius={badgeHeight / 2}
+            shadowColor={INK}
+            shadowOffsetX={2}
+            shadowOffsetY={2}
+            shadowBlur={0}
+            shadowOpacity={1}
           />
 
           {/* Label text */}
           <Text
-            x={badgePadX + 2}
             y={badgePadY + 1}
+            width={badgeWidth}
+            align="center"
             text={labelText}
-            fontFamily="'Courier New', monospace"
+            fontFamily={FONT}
             fontSize={fontSize}
-            fontStyle="bold"
-            letterSpacing={0.5}
-            fill={isSelected ? strokeColor : '#3d3228'}
+            fontStyle="700"
+            fill={INK}
             listening={false}
           />
         </Group>
@@ -224,8 +204,8 @@ export const ConnectorLine: React.FC<ConnectorLineProps> = ({
           x={p1.x}
           y={p1.y}
           radius={6}
-          fill="#fffdfa"
-          stroke={strokeColor}
+          fill={HALO}
+          stroke={INK}
           strokeWidth={2}
           draggable
           onDragEnd={(e) => {
@@ -241,8 +221,8 @@ export const ConnectorLine: React.FC<ConnectorLineProps> = ({
           x={p2.x}
           y={p2.y}
           radius={6}
-          fill="#fffdfa"
-          stroke={strokeColor}
+          fill={HALO}
+          stroke={INK}
           strokeWidth={2}
           draggable
           onDragEnd={(e) => {

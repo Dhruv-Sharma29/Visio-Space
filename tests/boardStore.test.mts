@@ -40,19 +40,12 @@ test('content, connectors, clusters and history compose into the same store', ()
   assert.equal(useBoardStore.getState().shapes.length, 1);
 });
 
-test('serialization and remote updates preserve an actively edited card', () => {
+test('serialization round-trips a board', () => {
   fresh();
   const id = useBoardStore.getState().addCard(10, 20);
   useBoardStore.getState().updateCard(id, { title: 'local edit' });
   const exported = useBoardStore.getState().exportToJSON();
-  useBoardStore.getState().setEditingCardId(id);
-  const remote = structuredClone(exported);
-  remote.cards[0].title = 'remote edit';
-  useBoardStore.getState().applyRemoteBoardUpdate(remote);
-  assert.equal(useBoardStore.getState().cards[0].title, 'local edit');
-  useBoardStore.getState().setEditingCardId(null);
-  useBoardStore.getState().applyRemoteBoardUpdate(remote);
-  assert.equal(useBoardStore.getState().cards[0].title, 'remote edit');
+  useBoardStore.getState().updateCard(id, { title: 'changed' });
   useBoardStore.getState().importFromJSON(exported);
   assert.equal(useBoardStore.getState().cards[0].title, 'local edit');
 });

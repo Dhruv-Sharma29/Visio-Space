@@ -165,12 +165,26 @@ export const createInteractionActions: StateCreator<BoardStore, [], [], Actions>
     const contentW = maxX - minX;
     const contentH = maxY - minY;
 
-    const stageW = window.innerWidth;
-    const stageH = window.innerHeight;
+    // Fit into the part of the screen the header and toolbar leave free.
+    let left = 0, top = 0, right = window.innerWidth, bottom = window.innerHeight;
+    if (typeof document !== 'undefined') {
+      const header = document.querySelector('.canvas-top-bar')?.getBoundingClientRect();
+      if (header) top = Math.max(top, header.bottom);
+      const toolbar = document.querySelector('.canvas-toolbar')?.getBoundingClientRect();
+      const dock = get().toolbarDock;
+      if (toolbar) {
+        if (dock === 'left') left = toolbar.right;
+        else if (dock === 'right') right = toolbar.left;
+        else if (dock === 'top') top = Math.max(top, toolbar.bottom);
+        else bottom = toolbar.top;
+      }
+    }
+    const stageW = Math.max(100, right - left);
+    const stageH = Math.max(100, bottom - top);
 
     const scale = Math.min(stageW / contentW, stageH / contentH, 2);
-    const x = (stageW - contentW * scale) / 2 - minX * scale;
-    const y = (stageH - contentH * scale) / 2 - minY * scale;
+    const x = left + (stageW - contentW * scale) / 2 - minX * scale;
+    const y = top + (stageH - contentH * scale) / 2 - minY * scale;
 
     set({ viewport: { x, y, scale } });
   },

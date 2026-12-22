@@ -1,12 +1,14 @@
+import { track } from '../../services/analyticsService';
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useAuth } from '../../auth/AuthContext';
 import { workspaceService, type Workspace } from '../../services/workspaceService';
 import { boardService, type BoardSummary } from '../../services/boardService';
 import { projectService } from '../../services/projectService';
 import { BOARD_TEMPLATES } from '../../data/templates';
-import { IconImport, IconTrash, IconEdit, IconCopy, IconPushpin, IconSettings, IconFolder } from '../Icons/Icons';
+import { INTERVIEW_SAMPLE_STATE, INTERVIEW_SAMPLE_TITLE } from '../../data/interviewSynthesis';
+import { IconImport, IconTrash, IconEdit, IconCopy, IconStickyNote, IconSettings, IconFolder } from '../Icons/Icons';
 import { SettingsModal } from '../Settings/SettingsModal';
-import type { BoardProject } from '../../types/board';
+import type { BoardProject, BoardState } from '../../types/board';
 import './Dashboard.css';
 
 interface DashboardProps {
@@ -163,17 +165,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
   };
 
   // Create a new blank board or from a template
-  const handleCreateBoard = async (title: string, templateId?: string) => {
+  const handleCreateBoard = async (title: string, initialState?: BoardState) => {
     if (!currentWorkspace) return;
     setNewBoardModalOpen(false);
-
-    let initialState;
-    if (templateId) {
-      const template = BOARD_TEMPLATES.find(t => t.id === templateId);
-      if (template) {
-        initialState = template.state;
-      }
-    }
 
     try {
       const created = await boardService.createBoard(
@@ -184,6 +178,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       );
 
       setBoards(prev => [created, ...prev]);
+      track('board_created', created.id);
       onOpenBoard(created.id);
     } catch (err: unknown) {
       console.error('[Dashboard] handleCreateBoard failed:', err);
@@ -432,21 +427,39 @@ export const Dashboard: React.FC<DashboardProps> = ({
         ) : filteredBoards.length === 0 ? (
           <div className="dashboard-empty-state">
             <div className="dashboard-empty-icon">
-              <IconPushpin size={36} color="#a3312b" />
+              <IconStickyNote size={30} />
             </div>
-            <h2>{searchQuery ? 'No boards matched your search' : 'No boards in this project yet'}</h2>
-            <p>Start with a blank canvas or jumpstart your sensemaking with a curated template.</p>
+            {boards.length === 0 ? (
+              <>
+                <h2>Turn interview notes into a problem statement</h2>
+                <p>Open a finished sample (fictional notes from 3 interviews) to see the flow: quotes → themes → votes → problem statement.</p>
+              </>
+            ) : (
+              <>
+                <h2>{searchQuery ? 'No boards matched your search' : 'No boards in this project yet'}</h2>
+                <p>Start with a blank canvas or jumpstart your sensemaking with a curated template.</p>
+              </>
+            )}
             <div className="dashboard-empty-actions">
+              {boards.length === 0 && (
+                <button
+                  type="button"
+                  className="dashboard-empty-btn primary"
+                  onClick={() => handleCreateBoard(INTERVIEW_SAMPLE_TITLE, INTERVIEW_SAMPLE_STATE)}
+                >
+                  Try the interview-synthesis sample →
+                </button>
+              )}
               <button
                 type="button"
-                className="dashboard-empty-btn primary"
+                className={`dashboard-empty-btn ${boards.length === 0 ? 'quiet' : 'primary'}`}
                 onClick={() => handleCreateBoard('Untitled Board')}
               >
                 + Create Blank Board
               </button>
               <button
                 type="button"
-                className="dashboard-empty-btn"
+                className={`dashboard-empty-btn${boards.length === 0 ? ' quiet' : ''}`}
                 onClick={() => setNewBoardModalOpen(true)}
               >
                 Explore Sensemaking Templates →
@@ -479,7 +492,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
               >
                 {/* Visual Preview */}
                 <div className="board-card-preview">
-                  <div className="board-card-pin" />
                   <div className="board-card-sketch">
                     <div className="sketch-card c1" />
                     <div className="sketch-card c2" />
@@ -630,7 +642,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   <div
                     key={template.id}
                     className="template-choice-card"
-                    onClick={() => handleCreateBoard(template.name, template.id)}
+                    onClick={() => handleCreateBoard(template.name, template.state)}
                   >
                     <div className="template-icon">
                       <IconImport size={20} />
@@ -777,8 +789,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         height: 28,
                         borderRadius: '50%',
                         backgroundColor: color,
-                        border: newProjectColor === color ? '2px solid #241c17' : '1px solid rgba(0,0,0,0.2)',
-                        transform: newProjectColor === color ? 'scale(1.15)' : 'none',
+                        border: newProjectColor === color ? '3px solid var(--pg-ink)' : '2px solid var(--pg-ink)',
+                        boxShadow: newProjectColor === color ? 'var(--pg-shadow-sm)' : 'none',
                         cursor: 'pointer',
                       }}
                       onClick={() => setNewProjectColor(color)}
@@ -820,7 +832,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
 
             <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <p style={{ margin: '0 0 8px', fontSize: 13, color: '#6a5d4f' }}>
+              <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--pg-muted)' }}>
                 Select a project folder for this board:
               </p>
 
