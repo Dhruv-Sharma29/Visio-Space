@@ -21,14 +21,32 @@ Built with React 19, TypeScript, Vite, Konva, Zustand, Yjs, Supabase (Postgres, 
 
 ## How it works
 
-```mermaid
-flowchart LR
-  E["Edit"] --> D["Y.Doc<br/>one map per element"]
-  D -->|"Yjs delta"| C["Private channel board-sync<br/>readers receive, editors send"]
-  D -->|"append"| L["board_updates log<br/>editors only, RLS"]
-  C -->|"remote delta"| P["Teammate Y.Doc"]
-  P --> S["Store mirrors the doc"]
-  L -->|"open board: snapshot + later updates"| D
+```
+Browser app (React 19 + Vite, static build)
+├─ UI: Konva canvas, toolbar, dialogs
+│    └─ reads and writes the Zustand board store
+├─ BoardSync (src/sync/)
+│    ├─ one Yjs Y.Doc per board, mirrored into the store
+│    ├─ per-user undo, batched sends, retried saves
+│    ├─ realtimeService ──► Supabase Realtime
+│    └─ boardPersistence ──► Supabase Postgres
+└─ Services (src/services/): accounts, boards, sharing, comments,
+   notifications, versions, search, analytics, feedback, errors
+     └──► Supabase Auth and Postgres
+
+Supabase
+├─ Auth: accounts and sessions
+├─ Realtime, private channels (policies on realtime.messages)
+│    ├─ board:<id>        presence, cursors, comment pings: board readers
+│    └─ board-sync:<id>   Yjs updates: readers receive, editors send
+└─ Postgres, row-level security on every table
+     ├─ profiles, workspaces, boards, members, comments, notifications,
+     │  versions, snapshots, activity
+     ├─ board_updates: append-only Yjs log, compacted into boards.ydoc
+     └─ events, feedback, client_errors: insert-only for clients
+
+Local mode (no Supabase settings)
+└─ boards in localStorage; your own tabs sync through BroadcastChannel
 ```
 
 Edits to different cards, or to different fields of one card (one person moves it while another retitles it), all survive. Two edits to the same field converge to one value on every client. Undo is per user: it reverts only your own changes, never a teammate's. Details: [docs/02-architecture.md](docs/02-architecture.md).
