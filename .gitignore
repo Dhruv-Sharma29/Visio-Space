@@ -49,3 +49,5 @@ supabase/.temp
 
 # TypeScript build info
 *.tsbuildinfo
+.env*
+!.env.example
