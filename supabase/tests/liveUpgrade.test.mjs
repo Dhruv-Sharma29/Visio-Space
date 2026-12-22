@@ -13,7 +13,7 @@ test('live-project migration order applies cleanly on a pre-20261022 database', 
   const cut = boot.indexOf('-- Included source: supabase/migrations/20261022_fix_board_sharing_permissions.sql');
   assert.ok(cut > 0);
   await db.exec(boot.slice(0, cut) + "\ncommit;\n");
-  for (const m of ['20261022_fix_board_sharing_permissions.sql', '20261222_realtime_authorization_and_sync.sql', '20261223_privacy_analytics_feedback.sql']) {
+  for (const m of ['20261022_fix_board_sharing_permissions.sql', '20261222_realtime_authorization_and_sync.sql', '20261223_privacy_analytics_feedback.sql', '20261224_revoke_unneeded_rpc.sql']) {
     await db.exec(await readFile(new URL('migrations/' + m, root), 'utf8'));
   }
   const fns = (await db.query("select string_agg(proname, ',' order by proname) f from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public'")).rows[0].f;
