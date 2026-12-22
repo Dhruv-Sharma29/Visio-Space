@@ -2,19 +2,12 @@
 .card-detail-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(var(--shadow-rgb), 0.5);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(var(--pg-ink-rgb), 0.35);
   z-index: 350;
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: cardDetailFadeIn 0.2s ease;
-}
-
-@keyframes cardDetailFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  font-family: var(--font-ui);
 }
 
 /* ─── Card Detail Panel ──────────────────────────────────────────── */
@@ -25,37 +18,43 @@
   max-height: calc(100vh - 96px);
   display: flex;
   flex-direction: column;
-  border-radius: 6px;
+  background: var(--pg-surface);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-modal);
   overflow: hidden;
-  box-shadow:
-    0 8px 40px rgba(var(--shadow-rgb), 0.5),
-    0 0 0 1px rgba(0, 0, 0, 0.06);
-  animation: cardDetailSlideUp 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  box-shadow: var(--pg-shadow-lg);
+  color: var(--pg-ink);
 }
 
-@keyframes cardDetailSlideUp {
-  from { opacity: 0; transform: translateY(16px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+@media (prefers-reduced-motion: no-preference) {
+  .card-detail-panel {
+    animation: cardDetailPop 140ms ease-out;
+  }
 }
 
-/* ─── Color Stripe ───────────────────────────────────────────────── */
+@keyframes cardDetailPop {
+  from { transform: translateY(6px) scale(0.98); }
+  to { transform: none; }
+}
+
+/* ─── Color Stripe (colour set inline) ───────────────────────────── */
 .card-detail-stripe {
-  height: 5px;
+  height: 12px;
   flex-shrink: 0;
+  border-bottom: var(--pg-border);
 }
 
 /* ─── Panel Body ─────────────────────────────────────────────────── */
 .card-detail-body {
-  background: var(--card);
-  border-left: 4px solid;
+  background: var(--pg-surface);
+  border-left: 0;
   padding: 28px 28px 24px;
   overflow-y: auto;
   flex: 1;
 }
 
-/* Scrollbar */
 .card-detail-body::-webkit-scrollbar {
-  width: 5px;
+  width: 6px;
 }
 
 .card-detail-body::-webkit-scrollbar-track {
@@ -63,83 +62,80 @@
 }
 
 .card-detail-body::-webkit-scrollbar-thumb {
-  background: rgba(var(--ink-soft-rgb), 0.2);
-  border-radius: 10px;
+  background: rgba(var(--pg-ink-rgb), 0.25);
+  border-radius: var(--pg-r-pill);
 }
 
 .card-detail-body::-webkit-scrollbar-thumb:hover {
-  background: rgba(var(--ink-soft-rgb), 0.35);
+  background: rgba(var(--pg-ink-rgb), 0.45);
 }
 
 /* ─── Close Button ───────────────────────────────────────────────── */
 .card-detail-close {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 24px;
+  right: 16px;
   width: 32px;
   height: 32px;
-  border: 1px solid rgba(var(--paper-border-rgb), 0.6);
-  border-radius: 6px;
-  background: rgba(var(--overlay-rgb), 0.5);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  background: var(--pg-surface);
+  box-shadow: var(--pg-shadow-sm);
   cursor: pointer;
   font-size: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
-  color: var(--ink-soft);
+  color: var(--pg-ink);
   z-index: 2;
 }
 
-.card-detail-close:hover {
-  background: rgba(var(--overlay-rgb), 0.85);
-  border-color: var(--accent);
-  color: var(--accent);
-  transform: scale(1.05);
-}
-
-/* ─── Eyebrow ────────────────────────────────────────────────────── */
+/* ─── Eyebrow (colour set inline) ────────────────────────────────── */
 .card-detail-eyebrow {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-ui);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   margin-bottom: 10px;
+  padding-right: 40px;
   line-height: 1.2;
 }
 
 /* ─── Title ──────────────────────────────────────────────────────── */
 .card-detail-title {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-ui);
   font-size: 22px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--ink);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--pg-ink);
   margin-bottom: 16px;
+  padding-right: 40px;
   word-wrap: break-word;
   overflow-wrap: break-word;
 }
 
 .card-detail-title.placeholder {
-  color: var(--ink-muted);
-  font-weight: 400;
+  color: var(--pg-muted);
+  font-weight: 600;
   font-style: italic;
 }
 
 /* ─── Divider ────────────────────────────────────────────────────── */
 .card-detail-divider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(var(--ink-soft-rgb), 0.15), transparent);
+  height: 2px;
+  background: rgba(var(--pg-ink-rgb), 0.12);
+  border-radius: var(--pg-r-pill);
   margin-bottom: 16px;
 }
 
 /* ─── Body Text ──────────────────────────────────────────────────── */
 .card-detail-text {
-  font-family: 'Courier New', monospace;
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--pg-ink);
   white-space: pre-wrap;
   word-wrap: break-word;
   overflow-wrap: break-word;
@@ -147,9 +143,10 @@
 
 /* ─── Empty State ────────────────────────────────────────────────── */
 .card-detail-empty {
-  font-family: 'Inter', -apple-system, sans-serif;
+  font-family: var(--font-ui);
   font-size: 13px;
-  color: var(--paper-border-strong);
+  font-weight: 600;
+  color: var(--pg-muted);
   font-style: italic;
   padding: 8px 0;
 }
@@ -161,25 +158,25 @@
   gap: 12px;
   margin-top: 20px;
   padding-top: 14px;
-  border-top: 1px solid rgba(var(--paper-border-rgb), 0.5);
-  font-family: 'Inter', -apple-system, sans-serif;
-  font-size: 10px;
-  color: var(--ink-muted);
-  letter-spacing: 0.03em;
+  border-top: 2px dashed rgba(var(--pg-ink-rgb), 0.15);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--pg-muted);
 }
 
 .card-detail-meta-dot {
-  width: 3px;
-  height: 3px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  background: var(--paper-border-strong);
+  background: var(--pg-muted);
   flex-shrink: 0;
 }
 
 /* ─── Footer Actions ─────────────────────────────────────────────── */
 .card-detail-footer {
-  background: rgba(var(--chrome-fg-rgb), 0.95);
-  border-top: 1px solid rgba(var(--paper-border-rgb), 0.6);
+  background: var(--pg-surface-alt);
+  border-top: var(--pg-border);
   padding: 14px 28px;
   display: flex;
   gap: 10px;
@@ -189,15 +186,15 @@
 .card-detail-edit-btn {
   flex: 1;
   padding: 10px 16px;
-  border: 1px solid var(--brand);
-  border-radius: 5px;
-  background: var(--accent);
-  color: var(--chrome-fg);
-  font-size: 13px;
-  font-weight: 600;
-  font-family: 'Inter', -apple-system, sans-serif;
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  background: var(--pg-accent);
+  color: var(--pg-on-accent);
+  box-shadow: var(--pg-shadow-sm);
+  font-size: 14px;
+  font-weight: 800;
+  font-family: var(--font-ui);
   cursor: pointer;
-  transition: all 0.15s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -205,34 +202,56 @@
 }
 
 .card-detail-edit-btn:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent);
-  transform: translateY(-1px);
-  box-shadow: 0 3px 10px rgba(var(--accent-rgb), 0.25);
+  background: var(--pg-accent-hover);
 }
 
 .card-detail-edit-shortcut {
   font-size: 10px;
-  background: rgba(var(--overlay-rgb), 0.2);
+  font-weight: 800;
+  background: rgba(var(--pg-ink-rgb), 0.2);
   padding: 2px 7px;
-  border-radius: 3px;
+  border-radius: var(--pg-r-pill);
   letter-spacing: 0.05em;
 }
 
 .card-detail-close-btn {
   padding: 10px 20px;
-  border: 1px solid var(--card-edge);
-  border-radius: 5px;
-  background: rgba(var(--overlay-rgb), 0.55);
-  color: var(--ink-soft);
-  font-size: 13px;
-  font-weight: 500;
-  font-family: 'Inter', -apple-system, sans-serif;
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  background: var(--pg-surface);
+  color: var(--pg-ink);
+  box-shadow: var(--pg-shadow-sm);
+  font-size: 14px;
+  font-weight: 700;
+  font-family: var(--font-ui);
   cursor: pointer;
-  transition: all 0.15s ease;
 }
 
-.card-detail-close-btn:hover {
-  background: rgba(var(--overlay-rgb), 0.85);
-  border-color: var(--paper-border-strong);
+.card-detail-close:focus-visible,
+.card-detail-edit-btn:focus-visible,
+.card-detail-close-btn:focus-visible {
+  outline: 3px solid var(--pg-highlight);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-detail-close,
+  .card-detail-edit-btn,
+  .card-detail-close-btn {
+    transition: transform var(--pg-ease), box-shadow var(--pg-ease);
+  }
+
+  .card-detail-close:hover,
+  .card-detail-edit-btn:hover,
+  .card-detail-close-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--pg-shadow-md);
+  }
+
+  .card-detail-close:active,
+  .card-detail-edit-btn:active,
+  .card-detail-close-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: var(--pg-shadow-sm);
+  }
 }

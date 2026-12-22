@@ -21,9 +21,9 @@ const MAX_SCALE = 4;
 const ZOOM_STEP = 1.08;
 
 // Dot grid settings
-const DOT_SPACING = 30;
-const DOT_RADIUS = 1.2;
-const DOT_COLOR = 'rgba(0,0,0,0.08)';
+const DOT_SPACING = 26;
+const DOT_RADIUS = 1.6;
+const DOT_COLOR = '#f0dcc4';
 
 interface InfiniteCanvasProps {
   onOpenDraftComment?: (coords: { x: number; y: number; cardId?: string | null }) => void;
@@ -768,30 +768,29 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ onOpenDraftComme
               <Rect
                 width={ghostClusterBox.width}
                 height={ghostClusterBox.height}
-                stroke="#c0392b"
-                strokeWidth={1.8}
+                stroke="#1d1a2f"
+                strokeWidth={2}
                 dash={[6, 4]}
-                fill="rgba(192, 57, 43, 0.07)"
-                cornerRadius={8}
+                fill="rgba(243, 238, 254, 0.8)"
+                cornerRadius={22}
                 listening={false}
               />
               <Group x={12} y={-14}>
                 <Rect
-                  width={84}
+                  width={96}
                   height={26}
-                  fill="#241d18"
-                  cornerRadius={4}
+                  fill="#1d1a2f"
+                  cornerRadius={13}
                   listening={false}
                 />
                 <Text
                   x={12}
-                  y={7}
-                  text="NEW GROUP"
-                  fontFamily="'Inter', sans-serif"
-                  fontSize={10}
-                  fontStyle="bold"
-                  letterSpacing={1.2}
-                  fill="#f4ecd8"
+                  y={6.5}
+                  text="New group"
+                  fontFamily="'Nunito Variable', Nunito, system-ui, sans-serif"
+                  fontSize={12}
+                  fontStyle="800"
+                  fill="#ffffff"
                   listening={false}
                 />
               </Group>
@@ -824,11 +823,11 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ onOpenDraftComme
               y={ghostBox.y}
               width={ghostBox.width}
               height={ghostBox.height}
-              stroke="#c0392b"
-              strokeWidth={1.5}
+              stroke="#1d1a2f"
+              strokeWidth={2}
               dash={[6, 3]}
-              fill="rgba(192, 57, 43, 0.08)"
-              cornerRadius={activeShapeType === 'rectangle' ? 4 : undefined}
+              fill="rgba(255, 216, 77, 0.25)"
+              cornerRadius={activeShapeType === 'rectangle' ? 14 : undefined}
               listening={false}
             />
           )}
@@ -864,11 +863,11 @@ export const InfiniteCanvas: React.FC<InfiniteCanvasProps> = ({ onOpenDraftComme
               y={marqueeBox.y}
               width={marqueeBox.width}
               height={marqueeBox.height}
-              stroke="#a3312b"
+              stroke="#1d1a2f"
               strokeWidth={1.5}
               dash={[6, 3]}
-              fill="rgba(163, 49, 43, 0.08)"
-              cornerRadius={2}
+              fill="rgba(255, 216, 77, 0.18)"
+              cornerRadius={6}
               listening={false}
             />
           )}

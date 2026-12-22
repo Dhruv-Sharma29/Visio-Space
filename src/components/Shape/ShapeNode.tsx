@@ -270,14 +270,25 @@ export const ShapeNode: React.FC<ShapeNodeProps> = ({
         onDragEnd={handleDragEnd}
         onTransformEnd={handleTransformEnd}
       >
+        {/* Selection halo: same geometry, thick yellow stroke behind the shape */}
+        {isSelected && def.renderKonvaShape({
+          shape,
+          fill: 'transparent',
+          stroke: '#ffd84d',
+          strokeWidth: 10,
+          width: shape.width,
+          height: shape.height,
+        })}
+
         {/* Custom Konva Shape Geometry */}
         {def.renderKonvaShape({
           shape,
           fill: colors.bg,
-          stroke: isSelected ? '#c0392b' : isConnectingSource ? '#2f4a63' : colors.border,
-          strokeWidth: isSelected ? 2 : isConnectingSource ? 2.5 : 1.5,
+          stroke: isConnectingSource ? '#ff5c39' : colors.border,
+          strokeWidth: isSelected || isConnectingSource ? 3 : 2,
           width: shape.width,
           height: shape.height,
+          shadow: true,
         })}
 
         {/* Text inside shape - precisely constrained to innerBounds with wrap='char' and ellipsis */}
@@ -288,10 +299,11 @@ export const ShapeNode: React.FC<ShapeNodeProps> = ({
             width={innerBounds.width}
             height={innerBounds.height}
             text={displayText}
-            fontFamily="Georgia, 'Times New Roman', serif"
+            fontFamily="'Nunito Variable', Nunito, system-ui, sans-serif"
             fontSize={fontSize}
             lineHeight={1.25}
             fill={colors.text}
+            fontStyle="700"
             align="center"
             verticalAlign="middle"
             wrap="char"
@@ -305,10 +317,10 @@ export const ShapeNode: React.FC<ShapeNodeProps> = ({
             width={innerBounds.width}
             height={innerBounds.height}
             text="Double-click to type"
-            fontFamily="Georgia, 'Times New Roman', serif"
+            fontFamily="'Nunito Variable', Nunito, system-ui, sans-serif"
             fontSize={Math.max(9, fontSize - 2)}
-            fill="rgba(0, 0, 0, 0.28)"
-            fontStyle="italic"
+            fill="rgba(29, 26, 47, 0.45)"
+            fontStyle="600"
             align="center"
             verticalAlign="middle"
             wrap="char"
@@ -329,10 +341,10 @@ export const ShapeNode: React.FC<ShapeNodeProps> = ({
             return newBox;
           }}
           anchorSize={IS_TOUCH_DEVICE ? 14 : 8}
-          anchorCornerRadius={2}
-          anchorFill="#ffffff"
-          anchorStroke="#c0392b"
-          anchorStrokeWidth={1.5}
+          anchorCornerRadius={3}
+          anchorFill="#ffd84d"
+          anchorStroke="#1d1a2f"
+          anchorStrokeWidth={2}
           borderEnabled={false}
           rotateAnchorOffset={20}
           keepRatio={false}

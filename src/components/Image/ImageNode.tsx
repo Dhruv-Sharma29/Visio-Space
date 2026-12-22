@@ -83,8 +83,16 @@ export const ImageNode: React.FC<ImageNodeProps> = ({ image, isSelected, onSelec
     onDragStart(image.id);
   }, [image.id, image.x, image.y, onDragStart]);
 
+  // Shadow, halo and outline are drawn outside the clipped group; move them with it.
+  const shadowRef = useRef<Konva.Shape>(null);
+  const haloRef = useRef<Konva.Shape>(null);
+  const outlineRef = useRef<Konva.Shape>(null);
+
   const handleDragMove = useCallback((event: Konva.KonvaEventObject<DragEvent>) => {
     const node = event.target;
+    shadowRef.current?.position({ x: node.x() + 3, y: node.y() + 3 });
+    haloRef.current?.position({ x: node.x(), y: node.y() });
+    outlineRef.current?.position({ x: node.x(), y: node.y() });
     const store = useBoardStore.getState();
     if (store.selectedIds.includes(image.id) && store.selectedIds.length > 1) {
       const dx = node.x() - lastDragPos.current.x;
@@ -109,6 +117,11 @@ export const ImageNode: React.FC<ImageNodeProps> = ({ image, isSelected, onSelec
     context.clip();
   }, [image.shape, image.width, image.height]);
 
+  const fillScene = useCallback((context: Konva.Context, shape: Konva.Shape) => {
+    drawShapePath(context, image.shape, image.width, image.height);
+    context.fillShape(shape);
+  }, [image.shape, image.width, image.height]);
+
   const outlineScene = useCallback((context: Konva.Context, shape: Konva.Shape) => {
     drawShapePath(context, image.shape, image.width, image.height);
     context.strokeShape(shape);
@@ -116,6 +129,9 @@ export const ImageNode: React.FC<ImageNodeProps> = ({ image, isSelected, onSelec
 
   return (
     <>
+      {/* Hard ink shadow behind the clipped image (drawn via the same outline path, no blur) */}
+      <KonvaShape ref={shadowRef} x={image.x + 3} y={image.y + 3} rotation={image.rotation} width={image.width} height={image.height} sceneFunc={fillScene} fill="#1d1a2f" listening={false} />
+      {isSelected && <KonvaShape ref={haloRef} x={image.x} y={image.y} rotation={image.rotation} width={image.width} height={image.height} sceneFunc={outlineScene} stroke="#ffd84d" strokeWidth={9} listening={false} />}
       <Group
         ref={groupRef}
         x={image.x}
@@ -134,11 +150,11 @@ export const ImageNode: React.FC<ImageNodeProps> = ({ image, isSelected, onSelec
           window.dispatchEvent(new CustomEvent('canvas-context-menu', { detail: { clientX: event.evt.clientX, clientY: event.evt.clientY, targetId: image.id } }));
         }}
       >
-        <Rect width={image.width} height={image.height} fill="#e7ded0" />
+        <Rect width={image.width} height={image.height} fill="#fff3e3" />
         {loadedImage && <KonvaImage image={loadedImage} width={image.width} height={image.height} />}
       </Group>
-      <KonvaShape x={image.x} y={image.y} rotation={image.rotation} width={image.width} height={image.height} sceneFunc={outlineScene} stroke={isSelected ? '#a3312b' : 'rgba(43,36,32,.4)'} strokeWidth={isSelected ? 2 : 1} listening={false} />
-      {isSelected && <Transformer ref={transformerRef} rotateEnabled borderStroke="#a3312b" anchorStroke="#a3312b" anchorFill="#fff" anchorSize={8} borderDash={[5, 4]} />}
+      <KonvaShape ref={outlineRef} x={image.x} y={image.y} rotation={image.rotation} width={image.width} height={image.height} sceneFunc={outlineScene} stroke="#1d1a2f" strokeWidth={isSelected ? 3 : 2} listening={false} />
+      {isSelected && <Transformer ref={transformerRef} rotateEnabled borderStroke="#1d1a2f" anchorStroke="#1d1a2f" anchorFill="#ffd84d" anchorStrokeWidth={2} anchorSize={9} anchorCornerRadius={3} />}
     </>
   );
 };

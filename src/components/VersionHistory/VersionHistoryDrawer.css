@@ -2,11 +2,8 @@
 .version-drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(18, 14, 11, 0.45);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(var(--pg-ink-rgb), 0.35);
   z-index: 250;
-  animation: fadeIn 0.2s ease;
 }
 
 .version-drawer {
@@ -16,23 +13,25 @@
   bottom: 0;
   width: 400px;
   max-width: 90vw;
-  background: var(--chrome-bg-alt);
-  border-left: 1px solid rgba(var(--gold-rgb), 0.35);
-  box-shadow: -10px 0 35px rgba(0, 0, 0, 0.5);
+  background: var(--pg-surface);
+  border-left: var(--pg-border);
+  box-shadow: -5px 0 0 rgba(var(--pg-ink-rgb), 0.12);
   z-index: 251;
   display: flex;
   flex-direction: column;
-  animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  color: var(--chrome-fg);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--pg-ink);
+  font-family: var(--font-ui);
 }
 
-@keyframes slideInRight {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
+/* Shared with ActivityDrawer.css (same definition there). */
+@keyframes pgDrawerIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .version-drawer {
+    animation: pgDrawerIn 150ms ease-out;
   }
 }
 
@@ -41,47 +40,56 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px;
-  border-bottom: 1px solid rgba(var(--chrome-fg-rgb), 0.12);
-  background: rgba(var(--chrome-bg-rgb), 0.8);
+  border-bottom: var(--pg-border);
+  background: var(--pg-surface);
 }
 
 .version-drawer-title {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--chrome-fg-strong);
-  font-family: 'Georgia', serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--pg-ink);
+  font-family: var(--font-ui);
 }
 
 .version-drawer-title-icon {
-  color: var(--gold);
+  width: 30px;
+  height: 30px;
+  border-radius: var(--pg-r-sm);
+  border: var(--pg-border-thin);
+  background: var(--pg-highlight);
+  color: var(--pg-ink);
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 
 .version-drawer-close-btn {
-  background: transparent;
-  border: none;
-  color: rgba(var(--chrome-fg-rgb), 0.6);
-  font-size: 18px;
+  width: 32px;
+  height: 32px;
+  background: var(--pg-surface);
+  border: var(--pg-border);
+  color: var(--pg-ink);
+  font-size: 16px;
   cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 6px;
-  transition: all 0.15s ease;
+  padding: 0;
+  border-radius: var(--pg-r-btn);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .version-drawer-close-btn:hover {
-  background: rgba(var(--overlay-rgb), 0.1);
-  color: #fff;
+  background: var(--pg-surface-alt);
 }
 
 /* ─── Save Snapshot Section ────────────────────────────────────────── */
 .version-drawer-save-section {
   padding: 14px 20px;
-  background: rgba(0, 0, 0, 0.2);
-  border-bottom: 1px solid rgba(var(--chrome-fg-rgb), 0.1);
+  background: var(--pg-surface-alt);
+  border-bottom: var(--pg-border);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -89,10 +97,10 @@
 
 .version-drawer-save-label {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: rgba(var(--gold-rgb), 0.9);
+  letter-spacing: 0.06em;
+  color: var(--pg-muted);
 }
 
 .version-drawer-save-box {
@@ -102,41 +110,43 @@
 
 .version-drawer-save-input {
   flex: 1;
-  background: rgba(var(--overlay-rgb), 0.05);
-  border: 1px solid rgba(var(--chrome-fg-rgb), 0.15);
-  border-radius: 6px;
-  padding: 7px 10px;
-  color: var(--chrome-fg-strong);
+  min-width: 0;
+  background: var(--pg-surface);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  padding: 8px 10px;
+  color: var(--pg-ink);
+  font-family: var(--font-ui);
   font-size: 13px;
-  outline: none;
+  font-weight: 600;
 }
 
-.version-drawer-save-input:focus {
-  border-color: var(--gold);
-  background: rgba(var(--overlay-rgb), 0.08);
+.version-drawer-save-input::placeholder {
+  color: var(--pg-muted);
 }
 
 .version-drawer-save-btn {
-  background: var(--gold);
-  border: none;
-  border-radius: 6px;
-  color: var(--on-gold-text);
-  font-size: 12px;
-  font-weight: 700;
-  padding: 0 12px;
+  background: var(--pg-accent);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  box-shadow: var(--pg-shadow-sm);
+  color: var(--pg-on-accent);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 0 14px;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.15s ease;
 }
 
 .version-drawer-save-btn:hover:not(:disabled) {
-  background: #e2be7e;
-  transform: translateY(-1px);
+  background: var(--pg-accent-hover);
 }
 
 .version-drawer-save-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 /* ─── Snapshots Timeline List ──────────────────────────────────────── */
@@ -146,14 +156,15 @@
   padding: 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .version-drawer-empty {
   text-align: center;
   padding: 40px 20px;
-  color: rgba(var(--chrome-fg-rgb), 0.5);
+  color: var(--pg-muted);
   font-size: 13px;
+  font-weight: 600;
 }
 
 .version-item-card {
@@ -162,15 +173,14 @@
   flex-direction: column;
   gap: 6px;
   padding: 12px 14px;
-  background: rgba(var(--overlay-rgb), 0.03);
-  border: 1px solid rgba(var(--chrome-fg-rgb), 0.1);
-  border-radius: 8px;
-  transition: all 0.15s ease;
+  background: var(--pg-surface);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-card);
+  box-shadow: var(--pg-shadow-sm);
 }
 
 .version-item-card:hover {
-  background: rgba(var(--overlay-rgb), 0.06);
-  border-color: rgba(var(--gold-rgb), 0.3);
+  background: var(--pg-surface-alt);
 }
 
 .version-item-header {
@@ -181,9 +191,9 @@
 }
 
 .version-item-name {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--chrome-fg-strong);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--pg-ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -191,7 +201,8 @@
 
 .version-item-date {
   font-size: 11px;
-  color: rgba(var(--chrome-fg-rgb), 0.5);
+  font-weight: 600;
+  color: var(--pg-muted);
   white-space: nowrap;
 }
 
@@ -199,22 +210,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
-  color: rgba(var(--chrome-fg-rgb), 0.65);
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--pg-muted);
 }
 
 .version-item-author {
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .version-item-counts {
   display: inline-flex;
   gap: 6px;
   font-size: 10.5px;
-  color: var(--gold);
-  background: rgba(var(--gold-rgb), 0.1);
-  padding: 1px 6px;
-  border-radius: 4px;
+  font-weight: 800;
+  color: var(--pg-ink);
+  background: var(--pg-lavender);
+  border: var(--pg-border-thin);
+  padding: 1px 8px;
+  border-radius: var(--pg-r-pill);
 }
 
 .version-item-actions {
@@ -223,42 +238,81 @@
   justify-content: flex-end;
   gap: 8px;
   margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px solid rgba(var(--overlay-rgb), 0.05);
+  padding-top: 8px;
+  border-top: 1.5px solid rgba(var(--pg-ink-rgb), 0.12);
 }
 
 .version-item-restore-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: rgba(var(--gold-rgb), 0.15);
-  border: 1px solid rgba(var(--gold-rgb), 0.35);
-  border-radius: 5px;
-  padding: 4px 10px;
-  color: var(--gold);
-  font-size: 11.5px;
-  font-weight: 600;
+  background: var(--pg-surface);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  box-shadow: var(--pg-shadow-sm);
+  padding: 4px 12px;
+  color: var(--pg-ink);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease;
 }
 
 .version-item-restore-btn:hover {
-  background: var(--gold);
-  color: var(--on-gold-text);
+  background: var(--pg-highlight);
 }
 
 .version-item-delete-btn {
   background: transparent;
-  border: none;
-  color: rgba(var(--chrome-fg-rgb), 0.4);
-  font-size: 11px;
+  border: 1.5px solid transparent;
+  color: var(--pg-text-danger);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
   cursor: pointer;
-  padding: 4px 6px;
-  border-radius: 4px;
-  transition: all 0.15s ease;
+  padding: 4px 8px;
+  border-radius: var(--pg-r-sm);
 }
 
 .version-item-delete-btn:hover {
-  color: var(--accent-hover);
-  background: rgba(var(--accent-hover-rgb), 0.1);
+  border-color: var(--pg-ink);
+  background: var(--pg-danger);
+  color: var(--pg-on-accent);
+}
+
+/* ─── Focus ────────────────────────────────────────────────────────── */
+.version-drawer-close-btn:focus-visible,
+.version-drawer-save-input:focus,
+.version-drawer-save-btn:focus-visible,
+.version-item-restore-btn:focus-visible,
+.version-item-delete-btn:focus-visible {
+  outline: 3px solid var(--pg-highlight);
+  outline-offset: 2px;
+}
+
+/* ─── Motion ───────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .version-drawer-close-btn,
+  .version-drawer-save-btn,
+  .version-item-restore-btn {
+    transition: transform var(--pg-ease), box-shadow var(--pg-ease);
+  }
+
+  .version-drawer-save-btn:hover:not(:disabled),
+  .version-item-restore-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--pg-shadow-md);
+  }
+
+  .version-drawer-close-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--pg-shadow-sm);
+  }
+
+  .version-drawer-save-btn:active:not(:disabled),
+  .version-item-restore-btn:active,
+  .version-drawer-close-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: var(--pg-shadow-sm);
+  }
 }

@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import './variables.css';
 
 /* ─── Reset ─────────────────────────────────────────────────────────── */
@@ -15,15 +14,18 @@ html, body, #root {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-ui);
+  font-weight: 500;
   color: var(--ink);
-  background:
-    radial-gradient(ellipse at 20% 10%, rgba(var(--overlay-rgb), 0.05), transparent 60%),
-    repeating-linear-gradient(0deg, rgba(var(--shadow-rgb), 0.03) 0px, rgba(var(--shadow-rgb), 0.03) 1px, transparent 1px, transparent 3px),
-    repeating-linear-gradient(90deg, rgba(var(--shadow-rgb), 0.025) 0px, rgba(var(--shadow-rgb), 0.025) 1px, transparent 1px, transparent 3px),
-    linear-gradient(160deg, var(--cork-1), var(--cork-2));
+  background-color: var(--pg-canvas);
+  background-image: radial-gradient(var(--pg-grid-dot) 1.5px, transparent 1.5px);
+  background-size: 26px 26px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
 }
 
 /* ─── Scrollbar ─────────────────────────────────────────────────────── */
@@ -44,13 +46,13 @@ body {
 
 /* ─── Selection ─────────────────────────────────────────────────────── */
 ::selection {
-  background: rgba(var(--accent-rgb), 0.3);
+  background: var(--pg-highlight);
   color: var(--ink);
 }
 
 /* ─── Focus ─────────────────────────────────────────────────────────── */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--pg-highlight);
   outline-offset: 2px;
 }
 
@@ -108,4 +110,4 @@ body {
   border: 0;
 }
 /* Auth loading state */
-.auth-loading { min-height: 100vh; display: grid; place-items: center; background: var(--chrome-bg); color: var(--chrome-fg); font-family: Inter, -apple-system, sans-serif; }
+.auth-loading { min-height: 100vh; display: grid; place-items: center; background: var(--chrome-bg); color: var(--chrome-fg); font-family: var(--font-ui); }

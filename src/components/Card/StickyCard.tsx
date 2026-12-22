@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useCallback } from 'react';
-import { Group, Rect, Text, Circle, Line } from 'react-konva';
+import { Group, Rect, Text } from 'react-konva';
 import Konva from 'konva';
 import type { Card } from '../../types/board';
 import { CARD_COLORS } from '../../types/board';
@@ -17,8 +17,10 @@ interface StickyCardProps {
   onDoubleClick: (id: string) => void;
 }
 
-const PIN_RADIUS = 8;
-const CORNER_RADIUS = 2;
+const CORNER_RADIUS = 14;
+const INK = '#1d1a2f';
+const HALO = '#ffd84d';
+const FONT = "'Nunito Variable', Nunito, system-ui, sans-serif";
 const CARD_PADDING = 14;
 const EYEBROW_FONT_SIZE = 9.5;
 const TITLE_FONT_SIZE = 15;
@@ -45,7 +47,6 @@ export const StickyCard: React.FC<StickyCardProps> = ({
   onDoubleClick,
 }) => {
   const groupRef = useRef<Konva.Group>(null);
-  const shadowRectRef = useRef<Konva.Rect>(null);
   const lastDragPos = useRef({ x: card.x, y: card.y });
   const colors = CARD_COLORS[card.color];
 
@@ -88,11 +89,7 @@ export const StickyCard: React.FC<StickyCardProps> = ({
     return false;
   }, [displayTitle, displayBody, availableW]);
 
-  // Pin positions (top center)
-  const pinX = card.width / 2;
-  const pinY = -PIN_RADIUS + 2;
-
-  // Hover alignment & exact paper shadow matching the sensemaking gap reference
+  // Hover: straighten and lift slightly. The hard ink shadow stays fixed (Direction C).
   const handleMouseEnter = useCallback(() => {
     const layer = groupRef.current?.getLayer();
     if (groupRef.current) {
@@ -100,19 +97,6 @@ export const StickyCard: React.FC<StickyCardProps> = ({
         rotation: 0,
         scaleX: 1.035,
         scaleY: 1.035,
-        duration: 0.2,
-        easing: Konva.Easings.EaseOut,
-        onUpdate: () => layer?.batchDraw(),
-      });
-    }
-    if (shadowRectRef.current) {
-      shadowRectRef.current.to({
-        x: 6,
-        y: 12,
-        shadowBlur: 18,
-        shadowOffsetX: 6,
-        shadowOffsetY: 12,
-        shadowOpacity: 0.48,
         duration: 0.2,
         easing: Konva.Easings.EaseOut,
         onUpdate: () => layer?.batchDraw(),
@@ -132,19 +116,6 @@ export const StickyCard: React.FC<StickyCardProps> = ({
         onUpdate: () => layer?.batchDraw(),
       });
     }
-    if (shadowRectRef.current) {
-      shadowRectRef.current.to({
-        x: 3,
-        y: 6,
-        shadowBlur: 10,
-        shadowOffsetX: 3,
-        shadowOffsetY: 6,
-        shadowOpacity: 0.32,
-        duration: 0.2,
-        easing: Konva.Easings.EaseOut,
-        onUpdate: () => layer?.batchDraw(),
-      });
-    }
   }, [card.rotation]);
 
   const handleDragStart = useCallback(() => {
@@ -156,19 +127,6 @@ export const StickyCard: React.FC<StickyCardProps> = ({
         rotation: 0,
         scaleX: 1.05,
         scaleY: 1.05,
-        duration: 0.15,
-        easing: Konva.Easings.EaseOut,
-        onUpdate: () => layer?.batchDraw(),
-      });
-    }
-    if (shadowRectRef.current) {
-      shadowRectRef.current.to({
-        x: 8,
-        y: 16,
-        shadowBlur: 22,
-        shadowOffsetX: 8,
-        shadowOffsetY: 16,
-        shadowOpacity: 0.55,
         duration: 0.15,
         easing: Konva.Easings.EaseOut,
         onUpdate: () => layer?.batchDraw(),
@@ -227,61 +185,50 @@ export const StickyCard: React.FC<StickyCardProps> = ({
       onDragMove={handleDragMove}
       onDragEnd={handleDragEnd}
     >
-      {/* Exact paper drop shadow matching reference image */}
+      {/* Selection halo */}
+      {isSelected && (
+        <Rect
+          x={-5}
+          y={-5}
+          width={card.width + 10}
+          height={cardHeight + 10}
+          cornerRadius={CORNER_RADIUS + 5}
+          fill={HALO}
+          listening={false}
+        />
+      )}
+
+      {/* Hard offset shadow, no blur */}
       <Rect
-        ref={shadowRectRef}
         x={3}
-        y={6}
+        y={3}
         width={card.width}
         height={cardHeight}
         cornerRadius={CORNER_RADIUS}
-        fill="rgba(20, 10, 5, 0.22)"
-        shadowColor="rgba(20, 10, 5, 0.45)"
-        shadowBlur={10}
-        shadowOffsetX={3}
-        shadowOffsetY={6}
-        shadowOpacity={0.32}
+        fill={INK}
         listening={false}
       />
 
-      {/* Card body — uses clipping to prevent text overflow */}
-      <Group
-        clipX={0}
-        clipY={0}
-        clipWidth={card.width}
-        clipHeight={cardHeight}
-      >
+      {/* Card body — clipped so text can't overflow */}
+      <Group clipX={0} clipY={0} clipWidth={card.width} clipHeight={cardHeight}>
         <Rect
           width={card.width}
           height={cardHeight}
           fill={colors.bg}
-          stroke={isSelected ? '#c0392b' : colors.border}
-          strokeWidth={isSelected ? 2 : 1}
           cornerRadius={CORNER_RADIUS}
         />
 
-        {/* Color stripe on left edge */}
-        <Rect
-          x={0}
-          y={0}
-          width={4}
-          height={cardHeight}
-          fill={colors.pin}
-          cornerRadius={[CORNER_RADIUS, 0, 0, CORNER_RADIUS]}
-          listening={false}
-        />
-
-        {/* Eyebrow text */}
+        {/* Eyebrow (source tag) */}
         {displayEyebrow && (
           <Text
             x={CARD_PADDING}
             y={eyebrowY}
             width={card.width - CARD_PADDING * 2}
             text={displayEyebrow.toUpperCase()}
-            fontFamily="Georgia, 'Times New Roman', serif"
+            fontFamily={FONT}
             fontSize={EYEBROW_FONT_SIZE}
-            fontStyle="bold"
-            letterSpacing={1.4}
+            fontStyle="800"
+            letterSpacing={0.8}
             fill={colors.eyebrow}
             wrap="word"
             ellipsis={true}
@@ -297,11 +244,11 @@ export const StickyCard: React.FC<StickyCardProps> = ({
           width={card.width - CARD_PADDING * 2}
           height={titleMaxH}
           text={displayTitle}
-          fontFamily="Georgia, 'Times New Roman', serif"
+          fontFamily={FONT}
           fontSize={TITLE_FONT_SIZE}
-          fontStyle={card.title ? 'bold' : 'normal'}
+          fontStyle={card.title ? '700' : '500'}
           lineHeight={TITLE_LINE_HEIGHT}
-          fill={card.title ? '#241d18' : '#8a7d6f'}
+          fill={card.title ? INK : 'rgba(29, 26, 47, 0.5)'}
           wrap="word"
           ellipsis={true}
           listening={false}
@@ -315,17 +262,18 @@ export const StickyCard: React.FC<StickyCardProps> = ({
             width={card.width - CARD_PADDING * 2}
             height={bodyMaxH}
             text={displayBody}
-            fontFamily="'Courier New', monospace"
+            fontFamily={FONT}
             fontSize={BODY_FONT_SIZE}
+            fontStyle="500"
             lineHeight={BODY_LINE_HEIGHT}
-            fill="#5a4f42"
+            fill="rgba(29, 26, 47, 0.8)"
             wrap="word"
             ellipsis={true}
             listening={false}
           />
         )}
 
-        {/* Truncation fade gradient at bottom */}
+        {/* Truncation fade at bottom */}
         {isTruncated && (
           <Rect
             x={0}
@@ -335,35 +283,31 @@ export const StickyCard: React.FC<StickyCardProps> = ({
             fillLinearGradientStartPoint={{ x: 0, y: 0 }}
             fillLinearGradientEndPoint={{ x: 0, y: 22 }}
             fillLinearGradientColorStops={[0, `${colors.bg}00`, 0.6, `${colors.bg}cc`, 1, colors.bg]}
+            cornerRadius={[0, 0, CORNER_RADIUS, CORNER_RADIUS]}
             listening={false}
           />
         )}
       </Group>
 
-      {/* Selection glow */}
-      {isSelected && (
-        <Rect
-          x={-3}
-          y={-3}
-          width={card.width + 6}
-          height={cardHeight + 6}
-          cornerRadius={4}
-          stroke="#c0392b"
-          strokeWidth={2}
-          dash={[6, 3]}
-          listening={false}
-        />
-      )}
+      {/* Ink outline (drawn outside the clip so the full stroke shows) */}
+      <Rect
+        width={card.width}
+        height={cardHeight}
+        cornerRadius={CORNER_RADIUS}
+        stroke={colors.border}
+        strokeWidth={isSelected ? 3 : 2}
+        listening={false}
+      />
 
       {/* Connecting source indicator */}
       {isConnectingSource && (
         <Rect
-          x={-4}
-          y={-4}
-          width={card.width + 8}
-          height={cardHeight + 8}
-          cornerRadius={5}
-          stroke="#2f4a63"
+          x={-6}
+          y={-6}
+          width={card.width + 12}
+          height={cardHeight + 12}
+          cornerRadius={CORNER_RADIUS + 6}
+          stroke="#ff5c39"
           strokeWidth={2.5}
           dash={[8, 4]}
           listening={false}
@@ -373,63 +317,14 @@ export const StickyCard: React.FC<StickyCardProps> = ({
       {/* Connector mode hover hint */}
       {isConnecting && !isConnectingSource && (
         <Rect
-          x={-2}
-          y={-2}
-          width={card.width + 4}
-          height={cardHeight + 4}
-          cornerRadius={3}
-          fill="rgba(47, 74, 99, 0.06)"
+          width={card.width}
+          height={cardHeight}
+          cornerRadius={CORNER_RADIUS}
+          fill="rgba(29, 26, 47, 0.06)"
           listening={false}
         />
       )}
-
-      {/* Push pin shadow */}
-      <Circle
-        x={pinX}
-        y={pinY + 3}
-        radius={PIN_RADIUS}
-        fill="rgba(0,0,0,0.35)"
-        listening={false}
-      />
-
-      {/* Push pin */}
-      <Circle
-        x={pinX}
-        y={pinY}
-        radius={PIN_RADIUS}
-        fillRadialGradientStartPoint={{ x: -2, y: -2 }}
-        fillRadialGradientStartRadius={0}
-        fillRadialGradientEndPoint={{ x: 0, y: 0 }}
-        fillRadialGradientEndRadius={PIN_RADIUS}
-        fillRadialGradientColorStops={[0, lightenColor(colors.pin, 30), 1, colors.pin]}
-        listening={false}
-      />
-
-      {/* Pin highlight */}
-      <Circle
-        x={pinX - 2}
-        y={pinY - 2}
-        radius={3}
-        fill="rgba(255,255,255,0.35)"
-        listening={false}
-      />
-
-      {/* Tape decoration (subtle strip at top) */}
-      <Line
-        points={[CARD_PADDING + 20, 0, card.width - CARD_PADDING - 20, 0]}
-        stroke="rgba(255,255,255,0.2)"
-        strokeWidth={1}
-        listening={false}
-      />
     </Group>
   );
 };
 
-// ─── Helper ─────────────────────────────────────────────────────────
-function lightenColor(hex: string, percent: number): string {
-  const num = parseInt(hex.replace('#', ''), 16);
-  const r = Math.min(255, ((num >> 16) & 0xff) + percent);
-  const g = Math.min(255, ((num >> 8) & 0xff) + percent);
-  const b = Math.min(255, (num & 0xff) + percent);
-  return `rgb(${r},${g},${b})`;
-}

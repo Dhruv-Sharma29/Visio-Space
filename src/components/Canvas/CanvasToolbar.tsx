@@ -77,7 +77,14 @@ export const CanvasToolbar: React.FC<CanvasToolbarProps> = ({ onOpenExport, onOp
   useEffect(() => {
     clampToolbarPosition();
     window.addEventListener('resize', clampToolbarPosition);
-    return () => window.removeEventListener('resize', clampToolbarPosition);
+    // The header wraps and grows as its content loads (title, presence, badges).
+    const header = document.querySelector('.canvas-top-bar');
+    const observer = header && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(clampToolbarPosition) : null;
+    if (header) observer?.observe(header);
+    return () => {
+      window.removeEventListener('resize', clampToolbarPosition);
+      observer?.disconnect();
+    };
   }, [clampToolbarPosition]);
 
   useEffect(() => () => dragCleanup.current?.(), []);

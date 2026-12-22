@@ -2,12 +2,13 @@
 export type CardColor = 'cream' | 'yellow' | 'pink' | 'green' | 'blue' | 'purple';
 
 export const CARD_COLORS: Record<CardColor, { bg: string; border: string; eyebrow: string; pin: string }> = {
-  cream: { bg: '#f4ecd8', border: '#e0d3ae', eyebrow: '#a3312b', pin: '#c0392b' },
-  yellow: { bg: '#fff9c4', border: '#f0e68c', eyebrow: '#b8860b', pin: '#daa520' },
-  pink: { bg: '#fce4ec', border: '#f8bbd0', eyebrow: '#c2185b', pin: '#e91e63' },
-  green: { bg: '#e8f5e9', border: '#c8e6c9', eyebrow: '#2e7d32', pin: '#4caf50' },
-  blue: { bg: '#e3f2fd', border: '#bbdefb', eyebrow: '#1565c0', pin: '#2196f3' },
-  purple: { bg: '#f3e5f5', border: '#e1bee7', eyebrow: '#7b1fa2', pin: '#9c27b0' },
+  // Direction C: bright sticky fill, ink outline, ink-70% eyebrow. `pin` is now a swatch accent (= fill).
+  cream: { bg: '#fff1d6', border: '#1d1a2f', eyebrow: 'rgba(29, 26, 47, 0.7)', pin: '#fff1d6' },
+  yellow: { bg: '#ffe680', border: '#1d1a2f', eyebrow: 'rgba(29, 26, 47, 0.7)', pin: '#ffe680' },
+  pink: { bg: '#ffc4d6', border: '#1d1a2f', eyebrow: 'rgba(29, 26, 47, 0.7)', pin: '#ffc4d6' },
+  green: { bg: '#c9f2df', border: '#1d1a2f', eyebrow: 'rgba(29, 26, 47, 0.7)', pin: '#c9f2df' },
+  blue: { bg: '#bfe3ff', border: '#1d1a2f', eyebrow: 'rgba(29, 26, 47, 0.7)', pin: '#bfe3ff' },
+  purple: { bg: '#e3d4ff', border: '#1d1a2f', eyebrow: 'rgba(29, 26, 47, 0.7)', pin: '#e3d4ff' },
 };
 
 // ─── Shape Types & Colors ──────────────────────────────────────────
@@ -16,15 +17,15 @@ export type ShapeType = 'rectangle' | 'circle' | 'triangle' | 'diamond' | 'star'
 export type ShapeColor = 'cream' | 'yellow' | 'pink' | 'green' | 'blue' | 'purple' | 'orange' | 'slate' | 'transparent';
 
 export const SHAPE_COLORS: Record<ShapeColor, { bg: string; border: string; text: string; pin: string }> = {
-  cream: { bg: '#f4ecd8', border: '#b89b72', text: '#2b2420', pin: '#c0392b' },
-  yellow: { bg: '#fff9c4', border: '#d4af37', text: '#3e2723', pin: '#daa520' },
-  pink: { bg: '#fce4ec', border: '#c2185b', text: '#4a148c', pin: '#e91e63' },
-  green: { bg: '#e8f5e9', border: '#2e7d32', text: '#1b5e20', pin: '#4caf50' },
-  blue: { bg: '#e3f2fd', border: '#1565c0', text: '#0d47a1', pin: '#2196f3' },
-  purple: { bg: '#f3e5f5', border: '#7b1fa2', text: '#4a148c', pin: '#9c27b0' },
-  orange: { bg: '#fff3e0', border: '#e65100', text: '#bf360c', pin: '#f57c00' },
-  slate: { bg: '#eceff1', border: '#455a64', text: '#263238', pin: '#607d8b' },
-  transparent: { bg: 'transparent', border: '#5a4f42', text: '#2b2420', pin: '#2f4a63' },
+  cream: { bg: '#fff1d6', border: '#1d1a2f', text: '#1d1a2f', pin: '#fff1d6' },
+  yellow: { bg: '#ffe680', border: '#1d1a2f', text: '#1d1a2f', pin: '#ffe680' },
+  pink: { bg: '#ffc4d6', border: '#1d1a2f', text: '#1d1a2f', pin: '#ffc4d6' },
+  green: { bg: '#c9f2df', border: '#1d1a2f', text: '#1d1a2f', pin: '#c9f2df' },
+  blue: { bg: '#bfe3ff', border: '#1d1a2f', text: '#1d1a2f', pin: '#bfe3ff' },
+  purple: { bg: '#e3d4ff', border: '#1d1a2f', text: '#1d1a2f', pin: '#e3d4ff' },
+  orange: { bg: '#ffcbb8', border: '#1d1a2f', text: '#1d1a2f', pin: '#ff5c39' },
+  slate: { bg: '#e6e3f0', border: '#1d1a2f', text: '#1d1a2f', pin: '#6a6488' },
+  transparent: { bg: 'transparent', border: '#1d1a2f', text: '#1d1a2f', pin: '#1d1a2f' },
 };
 
 // ─── Shape ──────────────────────────────────────────────────────────
@@ -67,9 +68,10 @@ export type ConnectorStyle = 'solid' | 'dashed';
 export type ConnectorColor = 'red' | 'blue' | 'gray';
 
 export const CONNECTOR_COLORS: Record<ConnectorColor, string> = {
-  red: '#a3312b',
-  blue: '#2f4a63',
-  gray: '#888888',
+  // 'red' is the default connector colour, so it maps to ink per Direction C.
+  red: '#1d1a2f',
+  blue: '#2f6fdf',
+  gray: '#6a6488',
 };
 
 export interface Connector {
@@ -88,14 +90,15 @@ export interface Connector {
 export type ClusterColor = 'slate' | 'cream' | 'yellow' | 'pink' | 'green' | 'blue' | 'purple' | 'orange';
 
 export const CLUSTER_COLORS: Record<ClusterColor, { bg: string; border: string; badgeBg: string; text: string }> = {
-  slate: { bg: 'rgba(74, 85, 104, 0.07)', border: 'rgba(74, 85, 104, 0.4)', badgeBg: '#2d3748', text: '#edf2f7' },
-  cream: { bg: 'rgba(244, 236, 216, 0.12)', border: 'rgba(160, 111, 66, 0.35)', badgeBg: '#241d18', text: '#f4ecd8' },
-  yellow: { bg: 'rgba(255, 249, 196, 0.18)', border: 'rgba(212, 175, 55, 0.45)', badgeBg: '#b8860b', text: '#fffde7' },
-  pink: { bg: 'rgba(252, 228, 236, 0.18)', border: 'rgba(194, 24, 91, 0.4)', badgeBg: '#c2185b', text: '#fce4ec' },
-  green: { bg: 'rgba(232, 245, 233, 0.18)', border: 'rgba(46, 125, 50, 0.4)', badgeBg: '#2e7d32', text: '#e8f5e9' },
-  blue: { bg: 'rgba(227, 242, 253, 0.18)', border: 'rgba(21, 101, 192, 0.4)', badgeBg: '#1565c0', text: '#e3f2fd' },
-  purple: { bg: 'rgba(243, 229, 245, 0.18)', border: 'rgba(123, 31, 162, 0.4)', badgeBg: '#7b1fa2', text: '#f3e5f5' },
-  orange: { bg: 'rgba(255, 243, 224, 0.18)', border: 'rgba(230, 81, 0, 0.4)', badgeBg: '#e65100', text: '#fff3e0' },
+  // Direction C: light tinted group fill, ink outline. badgeBg doubles as the swatch colour in pickers.
+  slate: { bg: '#f3eefe', border: '#1d1a2f', badgeBg: '#1d1a2f', text: '#ffffff' },
+  cream: { bg: '#fff6e6', border: '#1d1a2f', badgeBg: '#fff1d6', text: '#1d1a2f' },
+  yellow: { bg: '#fff5c9', border: '#1d1a2f', badgeBg: '#ffe680', text: '#1d1a2f' },
+  pink: { bg: '#ffe4ec', border: '#1d1a2f', badgeBg: '#ffc4d6', text: '#1d1a2f' },
+  green: { bg: '#e6f9f0', border: '#1d1a2f', badgeBg: '#c9f2df', text: '#1d1a2f' },
+  blue: { bg: '#e3f2ff', border: '#1d1a2f', badgeBg: '#bfe3ff', text: '#1d1a2f' },
+  purple: { bg: '#f1eaff', border: '#1d1a2f', badgeBg: '#e3d4ff', text: '#1d1a2f' },
+  orange: { bg: '#ffe9e1', border: '#1d1a2f', badgeBg: '#ff5c39', text: '#1d1a2f' },
 };
 
 export interface Cluster {
@@ -124,7 +127,7 @@ export interface TextItem {
 
 export type VoteColor = 'red' | 'yellow' | 'green' | 'blue' | 'purple';
 export const VOTE_COLORS: Record<VoteColor, string> = {
-  red: '#e05252', yellow: '#e0ad32', green: '#4eaa6a', blue: '#4d83c4', purple: '#8960b5',
+  red: '#ff5c39', yellow: '#ffd84d', green: '#1f9d6b', blue: '#2f6fdf', purple: '#8b5cf6',
 };
 
 export interface VoteDot {

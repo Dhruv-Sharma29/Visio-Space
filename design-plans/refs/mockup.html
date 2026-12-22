@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VisioSpace UI directions</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body { font-family: var(--font); background: var(--canvas); color: var(--ink); }
+  .app { position: relative; width: 1280px; height: 800px; background: var(--canvas); background-image: var(--grid); background-size: var(--grid-size); }
+  header { position: absolute; inset: 0 0 auto 0; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 16px; background: var(--chrome); border-bottom: var(--chrome-border); color: var(--chrome-ink); }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .logo i { width: 24px; height: 24px; border-radius: var(--logo-r); background: var(--accent); display: block; }
+  .crumb { color: var(--muted); font-size: 14px; } .crumb b { color: var(--chrome-ink); font-weight: 600; }
+  .spacer { flex: 1; }
+  .phase { display: flex; gap: 4px; background: var(--seg-bg); padding: 4px; border-radius: var(--r-pill); font-size: 12.5px; }
+  .phase span { padding: 5px 12px; border-radius: var(--r-pill); color: var(--muted); }
+  .phase .on { background: var(--seg-on); color: var(--seg-on-ink); font-weight: 600; box-shadow: var(--shadow-1); }
+  .avatars { display: flex; } .avatars i { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--chrome); margin-left: -6px; display: block; }
+  .btn { font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: var(--r-btn); border: var(--btn-border); background: var(--btn-bg); color: var(--btn-ink); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .tools { position: absolute; left: 16px; top: 76px; width: 48px; padding: 6px; display: flex; flex-direction: column; gap: 4px; background: var(--chrome); border: var(--chrome-border); border-radius: var(--r-panel); box-shadow: var(--shadow-2); }
+  .tools span { height: 36px; border-radius: var(--r-btn); display: grid; place-items: center; color: var(--muted); font-size: 16px; }
+  .tools .on { background: var(--tool-on); color: var(--tool-on-ink); }
+  .group { position: absolute; border-radius: var(--r-group); background: var(--group-bg); border: var(--group-border); padding: 48px 14px 14px; }
+  .group h3 { position: absolute; top: 12px; left: 14px; right: 14px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--group-ink); letter-spacing: var(--label-track); text-transform: var(--label-case); }
+  .group h3 em { font-style: normal; margin-left: auto; white-space: nowrap; flex-shrink: 0; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: var(--r-pill); background: var(--vote-bg); color: var(--vote-ink); }
+  .card { position: relative; width: 196px; padding: 12px 14px; margin-bottom: 10px; border-radius: var(--r-card); background: var(--card); box-shadow: var(--shadow-card); border: var(--card-border); font-family: var(--card-font); }
+  .card small { display: block; font-family: var(--font); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--tag); margin-bottom: 6px; }
+  .card p { font-size: 13.5px; line-height: 1.4; }
+  .pin { position: absolute; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--pin); box-shadow: 0 1px 2px rgba(0,0,0,.3); display: var(--pin-display); }
+  .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--dot); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .ps { position: absolute; left: 880px; top: 92px; width: 340px; padding: 18px; border-radius: var(--r-card); background: var(--ps-bg); border: var(--ps-border); box-shadow: var(--shadow-card); }
+  .ps small { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); }
+  .ps p { margin-top: 8px; font-size: 16px; line-height: 1.45; font-family: var(--card-font); }
+  .cursor { position: absolute; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px 6px 6px 0; color: #fff; }
+  .hint { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 8px 14px; border-radius: var(--r-pill); background: var(--chrome); border: var(--chrome-border); box-shadow: var(--shadow-2); font-size: 12.5px; color: var(--muted); }
+  .hint b { color: var(--chrome-ink); }
+  .label { position: absolute; right: 16px; bottom: 16px; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 6px; background: #111; color: #fff; }
+
+  /* A: clean modern */
+  body.a { --font: "Inter", -apple-system, "Segoe UI", sans-serif; --card-font: var(--font);
+    --canvas: #f7f7f5; --grid: radial-gradient(#d9d8d3 1px, transparent 1px); --grid-size: 22px 22px;
+    --ink: #1c1c1e; --muted: #6b6b70; --chrome: #ffffff; --chrome-ink: #1c1c1e; --chrome-border: 1px solid #e6e5e0;
+    --accent: #4f46e5; --accent-ink: #4f46e5; --on-accent: #fff; --logo-r: 7px;
+    --seg-bg: #f1f0ec; --seg-on: #fff; --seg-on-ink: #1c1c1e; --r-pill: 999px; --r-btn: 8px; --r-panel: 12px; --r-group: 14px; --r-card: 10px;
+    --btn-bg: #fff; --btn-ink: #1c1c1e; --btn-border: 1px solid #e6e5e0; --tool-on: #eef0ff; --tool-on-ink: #4f46e5;
+    --group-bg: rgba(255,255,255,.6); --group-border: 1px solid #e6e5e0; --group-ink: #1c1c1e; --label-track: 0; --label-case: none;
+    --vote-bg: #eef0ff; --vote-ink: #4f46e5; --card: #fff; --card-border: 1px solid #ecebe6; --tag: #8a8a90;
+    --shadow-1: 0 1px 2px rgba(0,0,0,.08); --shadow-2: 0 4px 16px rgba(0,0,0,.06); --shadow-card: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
+    --pin-display: none; --dot: #4f46e5; --ps-bg: #fff; --ps-border: 1px solid #c7c3ff; }
+  /* B: refined cork */
+  body.b { --font: "Inter", -apple-system, sans-serif; --card-font: Georgia, "Times New Roman", serif;
+    --canvas: #d9b68c; --grid: radial-gradient(rgba(90,60,30,.18) 1px, transparent 1.4px); --grid-size: 18px 18px;
+    --ink: #2b2420; --muted: #7d6b58; --chrome: #fbf6ec; --chrome-ink: #2b2420; --chrome-border: 1px solid #e3d5bd;
+    --accent: #a3312b; --accent-ink: #a3312b; --on-accent: #fff; --logo-r: 6px;
+    --seg-bg: #f1e7d5; --seg-on: #fff; --seg-on-ink: #2b2420; --r-pill: 999px; --r-btn: 7px; --r-panel: 12px; --r-group: 10px; --r-card: 3px;
+    --btn-bg: #fff; --btn-ink: #2b2420; --btn-border: 1px solid #e3d5bd; --tool-on: #a3312b; --tool-on-ink: #fff;
+    --group-bg: rgba(255,248,235,.35); --group-border: 1px dashed rgba(90,60,30,.35); --group-ink: #5a3e22; --label-track: .06em; --label-case: uppercase;
+    --vote-bg: #a3312b; --vote-ink: #fff; --card: #fbf4e2; --card-border: 0; --tag: #a3312b;
+    --shadow-1: 0 1px 2px rgba(0,0,0,.1); --shadow-2: 0 4px 14px rgba(60,40,20,.18); --shadow-card: 1px 3px 8px rgba(60,40,20,.25);
+    --pin-display: block; --pin: #c0392b; --dot: #c0392b; --ps-bg: #fffdf6; --ps-border: 2px solid #a3312b; }
+  /* C: bold playful */
+  body.c { --font: "Nunito", "Avenir Next", "Trebuchet MS", sans-serif; --card-font: var(--font);
+    --canvas: #fff8ef; --grid: radial-gradient(#f0dcc4 1.5px, transparent 1.5px); --grid-size: 26px 26px;
+    --ink: #1d1a2f; --muted: #6a6488; --chrome: #ffffff; --chrome-ink: #1d1a2f; --chrome-border: 2px solid #1d1a2f;
+    --accent: #ff5c39; --accent-ink: #ff5c39; --on-accent: #fff; --logo-r: 50%;
+    --seg-bg: #f3eefe; --seg-on: #1d1a2f; --seg-on-ink: #fff; --r-pill: 999px; --r-btn: 12px; --r-panel: 18px; --r-group: 22px; --r-card: 14px;
+    --btn-bg: #fff; --btn-ink: #1d1a2f; --btn-border: 2px solid #1d1a2f; --tool-on: #ffd84d; --tool-on-ink: #1d1a2f;
+    --group-bg: #f3eefe; --group-border: 2px solid #1d1a2f; --group-ink: #1d1a2f; --label-track: 0; --label-case: none;
+    --vote-bg: #1d1a2f; --vote-ink: #ffd84d; --card: #ffe680; --card-border: 2px solid #1d1a2f; --tag: #1d1a2f;
+    --shadow-1: 2px 2px 0 #1d1a2f; --shadow-2: 4px 4px 0 #1d1a2f; --shadow-card: 3px 3px 0 #1d1a2f;
+    --pin-display: none; --dot: #ff5c39; --ps-bg: #c9f2df; --ps-border: 2px solid #1d1a2f; }
+  body.c .g2 .card { background: #ffc4d6; } body.c .g3 .card { background: #bfe3ff; }
+  body.c header, body.c .tools, body.c .hint { box-shadow: var(--shadow-2); }
+  body.c header { position: absolute; inset: 12px 12px auto 12px; border-radius: 18px; }
+  body.b header { background: #fbf6ec; }
+  body.b .group { padding-top: 62px; } body.b .group h3 { font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo"><i></i>VisioSpace</div>
+    <div class="crumb">Lab equipment project / <b>Interview synthesis</b></div>
+    <div class="spacer"></div>
+    <div class="phase"><span>1 Notes</span><span>2 Group</span><span class="on">3 Vote</span><span>4 Decide</span></div>
+    <div class="spacer"></div>
+    <div class="avatars"><i style="background:#f59e0b"></i><i style="background:#10b981"></i><i style="background:#3b82f6"></i></div>
+    <button class="btn">Export summary</button>
+    <button class="btn primary">Share</button>
+  </header>
+
+  <div class="tools"><span class="on">↖</span><span>▭</span><span>T</span><span>◇</span><span>▦</span><span>●</span><span>💬</span><span>✋</span></div>
+
+  <div class="group" style="left:96px;top:92px;width:226px">
+    <h3>Nobody knows where equipment is <em>●●● 3</em></h3>
+    <div class="card"><i class="pin"></i><small>Interview 1</small><p>“The booking sheet said the multimeter was free. It wasn’t.”</p></div>
+    <div class="card"><i class="pin"></i><small>Interview 2</small><p>“Nobody knows who has the soldering kits right now.”</p></div>
+    <div class="card"><i class="pin"></i><small>Interview 3</small><p>“Returning stuff is easy; finding it is the hard part.”</p></div>
+  </div>
+  <div class="group g2" style="left:346px;top:92px;width:226px">
+    <h3>Equipment is broken when found <em>●● 2</em></h3>
+    <div class="card"><i class="pin"></i><small>Interview 1</small><p>“I walked to three labs to find one oscilloscope that worked.”</p></div>
+    <div class="card"><i class="pin"></i><small>Interview 3</small><p>“Half the Raspberry Pis in the cupboard don’t boot.”</p></div>
+  </div>
+  <div class="group g3" style="left:596px;top:92px;width:226px">
+    <h3>Students don’t know what exists <em>● 1</em></h3>
+    <div class="card"><i class="pin"></i><small>Interview 1</small><p>“I only found out the 3D printer existed in my final year.”</p></div>
+    <div class="card"><i class="pin"></i><small>Interview 2</small><p>“There’s a list somewhere, but it’s from 2023.”</p></div>
+  </div>
+
+  <div class="ps"><small>Problem statement</small><p>Student project teams need to see which lab equipment is free and working right now, because they lose days hunting for it.</p></div>
+
+  <div class="cursor" style="left:470px;top:430px;background:#10b981">Akhil</div>
+  <div class="cursor" style="left:700px;top:360px;background:#3b82f6">Meera</div>
+
+  <div class="hint"><b>Vote:</b> click a theme to add a dot · 3 dots left</div>
+  <div class="label" id="label"></div>
+</div>
+<script>
+  const v = (location.hash.slice(1) || 'a');
+  document.body.className = v;
+  document.getElementById('label').textContent = { a: 'A · Clean modern', b: 'B · Refined cork', c: 'C · Bold & playful' }[v];
+</script>
+</body>
+</html>

@@ -69,7 +69,7 @@ export const FloatingFormatBar: React.FC = () => {
       >
         <span
           className="color-dot-indicator"
-          style={{ backgroundColor: CARD_COLORS[selectedCard.color].pin }}
+          style={{ backgroundColor: CARD_COLORS[selectedCard.color].bg }}
         />
         <IconPalette size={16} />
       </button>
@@ -130,18 +130,10 @@ export const FloatingFormatBar: React.FC = () => {
             <button
               key={colorKey}
               className={`color-swatch-btn ${selectedCard.color === colorKey ? 'selected' : ''}`}
-              style={{
-                backgroundColor: CARD_COLORS[colorKey].bg,
-                borderColor: CARD_COLORS[colorKey].border,
-              }}
+              style={{ backgroundColor: CARD_COLORS[colorKey].bg }}
               onClick={() => handleColorSelect(colorKey)}
               title={colorKey}
-            >
-              <span
-                className="swatch-pin"
-                style={{ backgroundColor: CARD_COLORS[colorKey].pin }}
-              />
-            </button>
+            />
           ))}
         </div>
       )}

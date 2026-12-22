@@ -4,26 +4,14 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 6px;
-  background: rgba(var(--chrome-bg-alt-rgb), 0.92);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(var(--overlay-rgb), 0.12);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  padding: 5px 6px;
+  background: var(--pg-surface);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  box-shadow: var(--pg-shadow-md);
+  font-family: var(--font-ui);
   z-index: var(--z-toolbar, 200);
-  animation: formatBarFadeIn 0.15s ease-out;
   pointer-events: auto;
-}
-
-@keyframes formatBarFadeIn {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -90%) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, -100%) scale(1);
-  }
 }
 
 .shape-format-btn {
@@ -34,81 +22,75 @@
   height: 32px;
   padding: 0;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  color: var(--chrome-fg);
+  border: 2px solid transparent;
+  border-radius: var(--pg-r-sm);
+  color: var(--pg-ink);
   cursor: pointer;
   position: relative;
-  transition: all 0.15s ease;
 }
 
 .shape-format-btn:hover {
-  background: rgba(var(--overlay-rgb), 0.12);
-  color: #ffffff;
+  background: var(--pg-surface-alt);
 }
 
 .shape-format-btn.active {
-  background: rgba(var(--accent-rgb), 0.5);
-  border-color: rgba(var(--accent-rgb), 0.8);
-  color: #ffffff;
+  background: var(--pg-highlight);
+  border-color: var(--pg-ink);
 }
 
 .shape-format-btn.danger:hover {
-  background: rgba(var(--accent-rgb), 0.3);
-  color: var(--accent-hover);
+  background: var(--pg-danger-bg);
+  color: var(--pg-text-danger);
 }
 
 .shape-dot-indicator {
   position: absolute;
-  bottom: 4px;
-  right: 4px;
-  width: 6px;
-  height: 6px;
+  bottom: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.4);
+  border: 1.5px solid var(--pg-ink);
 }
 
 .shape-format-divider {
-  width: 1px;
+  width: 2px;
   height: 20px;
-  background: rgba(var(--overlay-rgb), 0.12);
+  border-radius: 1px;
+  background: var(--pg-line);
   margin: 0 2px;
 }
 
 /* Color Popover */
-.shape-color-popover {
+.shape-color-popover,
+.shape-type-popover {
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
+  background: var(--pg-surface);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  box-shadow: var(--pg-shadow-md);
+}
+
+.shape-color-popover {
   display: flex;
   gap: 6px;
-  padding: 6px 8px;
-  background: rgba(var(--chrome-bg-alt-rgb), 0.95);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(var(--overlay-rgb), 0.12);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  animation: formatBarFadeIn 0.12s ease-out;
+  padding: 8px;
 }
 
 .shape-swatch-btn {
   width: 24px;
   height: 24px;
-  border-radius: 4px;
-  border: 1.5px solid;
+  border-radius: 6px;
+  border: 2px solid;
   cursor: pointer;
   position: relative;
-  transition: transform 0.12s ease;
   padding: 0;
 }
 
-.shape-swatch-btn:hover {
-  transform: scale(1.2);
-}
-
 .shape-swatch-btn.selected {
-  outline: 2px solid #ffffff;
-  outline-offset: 1px;
+  box-shadow: 0 0 0 2px var(--pg-surface), 0 0 0 4px var(--pg-ink);
 }
 
 .shape-swatch-pin {
@@ -123,19 +105,10 @@
 
 /* Shape Type Popover */
 .shape-type-popover {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   padding: 8px;
-  background: rgba(var(--chrome-bg-alt-rgb), 0.95);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(var(--overlay-rgb), 0.12);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  animation: formatBarFadeIn 0.12s ease-out;
   min-width: 210px;
 }
 
@@ -146,22 +119,34 @@
   justify-content: center;
   gap: 4px;
   padding: 8px 6px;
-  background: rgba(var(--overlay-rgb), 0.06);
-  border: 1px solid rgba(var(--overlay-rgb), 0.1);
-  border-radius: 6px;
-  color: var(--chrome-fg);
+  background: var(--pg-surface);
+  border: var(--pg-border-thin);
+  border-radius: var(--pg-r-sm);
+  color: var(--pg-ink);
+  font-family: inherit;
   font-size: 11px;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease;
 }
 
 .shape-type-swatch-btn:hover {
-  background: rgba(var(--overlay-rgb), 0.15);
-  color: #ffffff;
+  background: var(--pg-surface-alt);
 }
 
 .shape-type-swatch-btn.selected {
-  background: rgba(var(--accent-rgb), 0.5);
-  border-color: rgba(var(--accent-rgb), 0.8);
-  color: #ffffff;
+  background: var(--pg-highlight);
+  box-shadow: var(--pg-shadow-sm);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shape-format-btn,
+  .shape-swatch-btn {
+    transition: transform var(--pg-ease), box-shadow var(--pg-ease);
+  }
+  .shape-format-btn:active {
+    transform: translate(1px, 1px);
+  }
+  .shape-swatch-btn:hover {
+    transform: translate(-1px, -1px);
+  }
 }

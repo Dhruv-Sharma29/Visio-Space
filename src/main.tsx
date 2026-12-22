@@ -1,5 +1,7 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+// Bundled, not loaded from a font CDN, so visitors' browsers contact no third party.
+import '@fontsource-variable/nunito';
 import './styles/global.css';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { AuthScreen } from './auth/AuthScreen';

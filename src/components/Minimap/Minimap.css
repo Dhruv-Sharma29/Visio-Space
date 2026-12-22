@@ -6,41 +6,59 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
+  gap: 8px;
   user-select: none;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-ui);
 }
 
 .minimap-toggle-btn {
-  background: var(--paper-bg);
-  border: 1px solid var(--paper-border-strong);
-  border-radius: 6px;
-  padding: 6px 10px;
+  background: var(--pg-surface);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  padding: 6px 12px;
+  font-family: inherit;
   font-size: 12px;
-  color: var(--ink-soft);
-  font-weight: 600;
+  color: var(--pg-ink);
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(var(--shadow-rgb), 0.15);
+  box-shadow: var(--pg-shadow-sm);
   display: flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.15s ease;
 }
 
 .minimap-toggle-btn:hover {
-  background: var(--paper-bg-alt);
-  border-color: var(--brand);
+  background: var(--pg-surface-alt);
+}
+
+.minimap-toggle-btn:focus-visible {
+  outline: 3px solid var(--pg-highlight);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .minimap-toggle-btn {
+    transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+  }
+  .minimap-toggle-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--pg-shadow-md);
+  }
+  .minimap-toggle-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: var(--pg-shadow-sm);
+  }
 }
 
 .minimap-box {
   width: 200px;
   height: 140px;
-  background:
-    radial-gradient(ellipse at 50% 50%, rgba(var(--overlay-rgb), 0.08), transparent 70%),
-    linear-gradient(160deg, var(--cork-1), var(--cork-dark));
-  border: 2px solid var(--cork-dark);
-  border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(var(--shadow-rgb), 0.35), 0 0 0 1px rgba(var(--overlay-rgb), 0.15) inset;
+  background-color: var(--pg-canvas);
+  background-image: radial-gradient(var(--pg-grid-dot) 1px, transparent 1.2px);
+  background-size: 10px 10px;
+  border: var(--pg-border);
+  border-radius: var(--pg-r-card);
+  box-shadow: var(--pg-shadow-md);
   position: relative;
   overflow: hidden;
   cursor: crosshair;
@@ -55,15 +73,25 @@
 
 .minimap-viewport-rect {
   position: absolute;
-  border: 1.5px solid #ffffff;
-  background: rgba(var(--overlay-rgb), 0.18);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.3);
+  border: 2px solid var(--pg-ink);
+  background: rgba(255, 216, 77, 0.25);
   cursor: grab;
   pointer-events: auto;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 .minimap-viewport-rect:active {
   cursor: grabbing;
-  background: rgba(var(--overlay-rgb), 0.28);
+  background: rgba(255, 216, 77, 0.4);
+}
+
+/* On phones the map would cover a third of the board: show it smaller.
+   Konva reads the scaled size from the DOM, so clicks still land correctly. */
+@media (max-width: 480px) {
+  .minimap-container {
+    right: 12px;
+    bottom: 12px;
+    transform: scale(0.65);
+    transform-origin: bottom right;
+  }
 }

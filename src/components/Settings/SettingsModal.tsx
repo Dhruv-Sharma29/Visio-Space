@@ -425,8 +425,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     onClick={() => selectTheme('dark-paper')}
                   >
                     <div className="settings-theme-swatch dark-paper" />
-                    <span className="settings-theme-name">Dark Paper (Default)</span>
-                    <span className="settings-theme-desc">Warm espresso background with paper-textured notes.</span>
+                    <span className="settings-theme-name">Playful (Default)</span>
+                    <span className="settings-theme-desc">Bright sticky notes, ink outlines and bold shadows.</span>
                   </div>
 
                   <div
@@ -434,8 +434,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     onClick={() => selectTheme('parchment-light')}
                   >
                     <div className="settings-theme-swatch parchment-light" />
-                    <span className="settings-theme-name">Parchment Light</span>
-                    <span className="settings-theme-desc">Editorial newsprint with soft cream tones.</span>
+                    <span className="settings-theme-name">Calm</span>
+                    <span className="settings-theme-desc">Softer ink and pastel accents for long sessions.</span>
                   </div>
 
                   <div
@@ -443,8 +443,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     onClick={() => selectTheme('high-contrast')}
                   >
                     <div className="settings-theme-swatch high-contrast" />
-                    <span className="settings-theme-name">High Contrast</span>
-                    <span className="settings-theme-desc">Deep carbon contrast with crisp geometric accents.</span>
+                    <span className="settings-theme-name">High contrast</span>
+                    <span className="settings-theme-desc">Pure black on white with heavier outlines.</span>
                   </div>
                 </div>
 

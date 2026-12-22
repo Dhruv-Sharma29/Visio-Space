@@ -2,20 +2,12 @@
 .share-modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--pg-z-modal);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(var(--shadow-rgb), 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  animation: shareFadeIn 0.2s ease-out;
-}
-
-@keyframes shareFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  background: rgba(var(--pg-ink-rgb), 0.35);
 }
 
 /* ─── Share Modal Card ───────────────────────────────────────────── */
@@ -24,27 +16,13 @@
   max-height: min(92dvh, 680px);
   display: flex;
   flex-direction: column;
-  background: var(--chrome-bg);
-  border: 1px solid rgba(var(--gold-rgb), 0.25);
-  border-radius: 14px;
-  box-shadow:
-    0 24px 56px rgba(0, 0, 0, 0.65),
-    0 6px 16px rgba(0, 0, 0, 0.35);
-  color: var(--chrome-fg);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: var(--pg-surface);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-modal);
+  box-shadow: var(--pg-shadow-lg);
+  color: var(--pg-ink);
+  font-family: var(--font-ui);
   overflow: hidden;
-  animation: shareSlideUp 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-
-@keyframes shareSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
 }
 
 /* ─── Header ─────────────────────────────────────────────────────── */
@@ -53,14 +31,15 @@
   align-items: center;
   justify-content: space-between;
   padding: 18px 22px;
-  border-bottom: 1px solid rgba(var(--chrome-fg-rgb), 0.08);
-  background: rgba(var(--chrome-bg-alt-rgb), 0.9);
+  border-bottom: var(--pg-border);
+  background: var(--pg-surface);
 }
 
 .share-header-left {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
 .share-header-icon {
@@ -69,25 +48,26 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 9px;
-  background: rgba(var(--gold-rgb), 0.12);
-  color: var(--gold);
-  border: 1px solid rgba(var(--gold-rgb), 0.2);
+  border-radius: var(--pg-r-btn);
+  background: var(--pg-highlight);
+  color: var(--pg-ink);
+  border: var(--pg-border);
+  flex-shrink: 0;
 }
 
 .share-header-title {
   margin: 0;
-  font-family: Georgia, serif;
+  font-family: var(--font-ui);
   font-size: 19px;
-  font-weight: 700;
-  color: var(--chrome-fg-strong);
-  letter-spacing: 0.01em;
+  font-weight: 800;
+  color: var(--pg-ink);
 }
 
 .share-header-subtitle {
   margin: 2px 0 0;
   font-size: 12px;
-  color: rgba(var(--chrome-fg-rgb), 0.6);
+  font-weight: 600;
+  color: var(--pg-muted);
   max-width: 340px;
   white-space: nowrap;
   overflow: hidden;
@@ -95,23 +75,24 @@
 }
 
 .share-close-btn {
-  background: transparent;
-  border: none;
-  color: rgba(var(--chrome-fg-rgb), 0.5);
-  font-size: 18px;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  background: var(--pg-surface);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  color: var(--pg-ink);
+  font-size: 16px;
   cursor: pointer;
-  padding: 6px;
-  border-radius: 6px;
+  padding: 0;
   line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
 }
 
 .share-close-btn:hover {
-  background: rgba(var(--chrome-fg-rgb), 0.1);
-  color: var(--chrome-fg-strong);
+  background: var(--pg-surface-alt);
 }
 
 /* ─── Modal Content ──────────────────────────────────────────────── */
@@ -131,19 +112,19 @@
 }
 
 .share-section-title {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: rgba(var(--chrome-fg-rgb), 0.5);
+  letter-spacing: 0.06em;
+  color: var(--pg-muted);
   margin: 0;
 }
 
 /* ─── General Access Card ────────────────────────────────────────── */
 .share-access-card {
-  background: rgba(var(--chrome-bg-alt-rgb), 0.6);
-  border: 1px solid rgba(var(--chrome-fg-rgb), 0.1);
-  border-radius: 10px;
+  background: var(--pg-surface-alt);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-card);
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -169,9 +150,10 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  background: rgba(var(--gold-rgb), 0.1);
-  color: var(--gold);
+  border-radius: var(--pg-r-btn);
+  background: var(--pg-surface);
+  border: var(--pg-border);
+  color: var(--pg-ink);
   flex-shrink: 0;
 }
 
@@ -182,35 +164,50 @@
 
 .share-access-heading {
   font-size: 13.5px;
-  font-weight: 600;
-  color: var(--chrome-fg-strong);
+  font-weight: 700;
+  color: var(--pg-ink);
 }
 
 .share-access-desc {
   font-size: 11.5px;
-  color: rgba(var(--chrome-fg-rgb), 0.6);
+  font-weight: 600;
+  color: var(--pg-muted);
+}
+
+/* ─── Shared field style (selects + input) ───────────────────────── */
+.share-access-select,
+.share-role-select,
+.share-member-role-select,
+.share-invite-input {
+  background: var(--pg-surface);
+  color: var(--pg-ink);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .share-access-select {
-  background: rgba(var(--chrome-bg-alt-rgb), 0.9);
-  color: var(--chrome-fg);
-  border: 1px solid rgba(var(--gold-rgb), 0.3);
-  border-radius: 7px;
   padding: 6px 10px;
   font-size: 12.5px;
-  font-weight: 500;
-  cursor: pointer;
-  outline: none;
-  transition: border-color 0.15s ease;
 }
 
-.share-access-select:hover:not(:disabled) {
-  border-color: var(--gold);
-}
-
-.share-access-select:disabled {
-  opacity: 0.6;
+.share-access-select:disabled,
+.share-role-select:disabled,
+.share-invite-input:disabled,
+.share-member-role-select:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
+}
+
+.share-access-select:focus-visible,
+.share-role-select:focus-visible,
+.share-member-role-select:focus-visible,
+.share-invite-input:focus,
+.share-link-input:focus-visible {
+  outline: 3px solid var(--pg-highlight);
+  outline-offset: 2px;
 }
 
 /* ─── Copy Link Bar ──────────────────────────────────────────────── */
@@ -218,9 +215,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(20, 15, 12, 0.7);
-  border: 1px solid rgba(var(--chrome-fg-rgb), 0.08);
-  border-radius: 8px;
+  background: var(--pg-surface);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
   padding: 5px 6px 5px 12px;
 }
 
@@ -228,39 +225,58 @@
   flex: 1;
   background: transparent;
   border: none;
-  color: rgba(var(--chrome-fg-rgb), 0.85);
+  color: var(--pg-ink);
   font-size: 12px;
-  font-family: monospace;
-  outline: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.share-copy-btn {
+/* ─── Buttons ────────────────────────────────────────────────────── */
+.share-copy-btn,
+.share-done-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
-  background: var(--gold);
-  color: var(--on-gold-text);
-  border: none;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
+  background: var(--pg-accent);
+  color: var(--pg-on-accent);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  box-shadow: var(--pg-shadow-sm);
+  font-family: var(--font-ui);
+  font-weight: 800;
   cursor: pointer;
-  transition: all 0.15s ease;
   flex-shrink: 0;
 }
 
-.share-copy-btn:hover {
-  background: #e2b975;
-  transform: translateY(-1px);
+.share-copy-btn {
+  padding: 7px 14px;
+  font-size: 12px;
+  /* Secondary: Done is the dialog's one orange action. */
+  background: var(--pg-surface);
+  color: var(--pg-ink);
 }
 
-.share-copy-btn.copied {
-  background: #4ade80;
-  color: var(--on-gold-text);
+.share-copy-btn:hover:not(:disabled) {
+  background: var(--pg-highlight);
+}
+
+.share-done-btn:hover {
+  background: var(--pg-accent-hover);
+}
+
+.share-copy-btn.copied,
+.share-copy-btn.copied:hover {
+  background: var(--pg-success);
+  color: var(--pg-on-accent);
+}
+
+.share-copy-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
 }
 
 /* ─── Invite Collaborator Form ───────────────────────────────────── */
@@ -278,54 +294,27 @@
 
 .share-input-prefix {
   position: absolute;
-  left: 11px;
-  color: rgba(var(--chrome-fg-rgb), 0.45);
-  font-weight: 600;
+  left: 12px;
+  color: var(--pg-muted);
+  font-weight: 800;
   font-size: 13px;
   pointer-events: none;
 }
 
 .share-invite-input {
   width: 100%;
-  background: rgba(var(--chrome-bg-alt-rgb), 0.7);
-  border: 1px solid rgba(var(--chrome-fg-rgb), 0.15);
-  border-radius: 8px;
   padding: 9px 12px 9px 28px;
-  color: var(--chrome-fg-strong);
   font-size: 13px;
-  outline: none;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  cursor: text;
 }
 
-.share-invite-input:focus {
-  border-color: var(--gold);
-  background: rgba(var(--chrome-bg-alt-rgb), 0.9);
-}
-
-.share-invite-input:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.share-invite-input::placeholder {
+  color: var(--pg-muted);
 }
 
 .share-role-select {
-  background: rgba(var(--chrome-bg-alt-rgb), 0.8);
-  border: 1px solid rgba(var(--chrome-fg-rgb), 0.15);
-  border-radius: 8px;
   padding: 0 10px;
-  color: var(--chrome-fg);
   font-size: 12.5px;
-  font-weight: 500;
-  cursor: pointer;
-  outline: none;
-}
-
-.share-role-select:focus {
-  border-color: var(--gold);
-}
-
-.share-role-select:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .share-invite-btn {
@@ -333,54 +322,54 @@
   align-items: center;
   gap: 6px;
   padding: 9px 16px;
-  background: rgba(var(--gold-rgb), 0.15);
-  color: var(--gold);
-  border: 1px solid rgba(var(--gold-rgb), 0.35);
-  border-radius: 8px;
+  background: var(--pg-surface);
+  color: var(--pg-ink);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-btn);
+  box-shadow: var(--pg-shadow-sm);
+  font-family: var(--font-ui);
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease;
   white-space: nowrap;
 }
 
 .share-invite-btn:hover:not(:disabled) {
-  background: rgba(var(--gold-rgb), 0.25);
-  border-color: var(--gold);
-  color: #fff;
+  background: var(--pg-surface-alt);
 }
 
 .share-invite-btn:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 /* ─── Feedback / Alert Messages ──────────────────────────────────── */
 .share-alert {
   padding: 8px 12px;
-  border-radius: 7px;
+  border-radius: var(--pg-r-btn);
+  border: var(--pg-border);
+  background: var(--pg-surface-alt);
   font-size: 12px;
+  font-weight: 700;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
 .share-alert.error {
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #fca5a5;
+  background: var(--pg-danger-bg);
+  color: var(--pg-text-danger);
 }
 
 .share-alert.success {
-  background: rgba(34, 197, 94, 0.15);
-  border: 1px solid rgba(34, 197, 94, 0.3);
-  color: #86efac;
+  color: var(--pg-text-success);
 }
 
 .share-notice {
   font-size: 11.5px;
-  color: rgba(var(--chrome-fg-rgb), 0.55);
-  font-style: italic;
+  font-weight: 600;
+  color: var(--pg-muted);
   padding: 4px 0;
 }
 
@@ -391,7 +380,7 @@
   gap: 8px;
   max-height: 200px;
   overflow-y: auto;
-  padding-right: 4px;
+  padding: 2px 4px 4px 2px;
 }
 
 .share-roster-item {
@@ -399,14 +388,13 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  background: rgba(var(--chrome-bg-alt-rgb), 0.45);
-  border: 1px solid rgba(var(--chrome-fg-rgb), 0.06);
-  border-radius: 8px;
-  transition: background 0.15s ease;
+  background: var(--pg-surface);
+  border: var(--pg-border-thin);
+  border-radius: var(--pg-r-btn);
 }
 
 .share-roster-item:hover {
-  background: rgba(var(--chrome-bg-alt-rgb), 0.7);
+  background: var(--pg-surface-alt);
 }
 
 .share-member-info {
@@ -420,14 +408,14 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--chrome-bg-alt);
-  color: var(--gold);
-  border: 1px solid rgba(var(--gold-rgb), 0.3);
+  background: var(--pg-sticky-purple);
+  color: var(--pg-ink);
+  border: var(--pg-border);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -446,8 +434,8 @@
 
 .share-member-name {
   font-size: 13px;
-  font-weight: 600;
-  color: var(--chrome-fg-strong);
+  font-weight: 700;
+  color: var(--pg-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -455,7 +443,8 @@
 
 .share-member-username {
   font-size: 11.5px;
-  color: rgba(var(--chrome-fg-rgb), 0.5);
+  font-weight: 600;
+  color: var(--pg-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -471,77 +460,59 @@
 .share-role-badge {
   display: inline-flex;
   align-items: center;
-  padding: 3px 8px;
-  border-radius: 5px;
+  padding: 3px 10px;
+  border-radius: var(--pg-r-pill);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 800;
   text-transform: capitalize;
 }
 
 .share-role-badge.owner {
-  background: rgba(var(--gold-rgb), 0.18);
-  color: var(--gold);
-  border: 1px solid rgba(var(--gold-rgb), 0.35);
+  background: var(--pg-highlight);
+  color: var(--pg-ink);
+  border: var(--pg-border-thin);
 }
 
 .share-member-role-select {
-  background: rgba(var(--chrome-bg-alt-rgb), 0.85);
-  color: var(--chrome-fg);
-  border: 1px solid rgba(var(--chrome-fg-rgb), 0.15);
-  border-radius: 6px;
   padding: 4px 8px;
   font-size: 11.5px;
-  font-weight: 500;
-  cursor: pointer;
-  outline: none;
-  transition: border-color 0.15s ease;
-}
-
-.share-member-role-select:hover:not(:disabled) {
-  border-color: var(--gold);
 }
 
 .share-remove-btn {
-  background: transparent;
-  border: none;
-  color: rgba(239, 68, 68, 0.7);
-  font-size: 16px;
+  width: 28px;
+  height: 28px;
+  background: var(--pg-surface);
+  border: var(--pg-border-thin);
+  color: var(--pg-text-danger);
+  font-size: 15px;
+  font-weight: 800;
   cursor: pointer;
-  padding: 4px 6px;
-  border-radius: 4px;
+  padding: 0;
+  border-radius: var(--pg-r-sm);
   line-height: 1;
-  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .share-remove-btn:hover {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  background: var(--pg-danger);
+  color: var(--pg-on-accent);
 }
 
 /* ─── Footer ─────────────────────────────────────────────────────── */
 .share-modal-footer {
   padding: 14px 22px;
-  border-top: 1px solid rgba(var(--chrome-fg-rgb), 0.08);
-  background: rgba(var(--chrome-bg-alt-rgb), 0.85);
+  border-top: var(--pg-border);
+  background: var(--pg-surface-alt);
   display: flex;
   align-items: center;
   justify-content: flex-end;
 }
 
 .share-done-btn {
-  padding: 7px 18px;
-  background: var(--gold);
-  color: var(--on-gold-text);
-  border: none;
-  border-radius: 6px;
+  padding: 8px 20px;
   font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.share-done-btn:hover {
-  background: #e2b975;
 }
 
 /* ─── Invite links ───────────────────────────────────────────────── */
@@ -556,17 +527,52 @@
   justify-content: center;
 }
 
-.share-copy-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-  transform: none;
-}
-
 .share-link-note {
   margin: 0;
   font-size: 11.5px;
+  font-weight: 600;
   line-height: 1.45;
-  color: rgba(var(--chrome-fg-rgb), 0.65);
+  color: var(--pg-muted);
+}
+
+/* ─── Focus ──────────────────────────────────────────────────────── */
+.share-close-btn:focus-visible,
+.share-copy-btn:focus-visible,
+.share-invite-btn:focus-visible,
+.share-done-btn:focus-visible,
+.share-remove-btn:focus-visible {
+  outline: 3px solid var(--pg-highlight);
+  outline-offset: 2px;
+}
+
+/* ─── Motion ─────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .share-close-btn,
+  .share-copy-btn,
+  .share-invite-btn,
+  .share-done-btn {
+    transition: transform var(--pg-ease), box-shadow var(--pg-ease);
+  }
+
+  .share-copy-btn:hover:not(:disabled),
+  .share-invite-btn:hover:not(:disabled),
+  .share-done-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--pg-shadow-md);
+  }
+
+  .share-close-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--pg-shadow-sm);
+  }
+
+  .share-copy-btn:active:not(:disabled),
+  .share-invite-btn:active:not(:disabled),
+  .share-done-btn:active,
+  .share-close-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: var(--pg-shadow-sm);
+  }
 }
 
 /* ─── Phone width: bottom sheet, stacked controls, larger tap targets ── */
@@ -579,7 +585,9 @@
   .share-modal-card {
     width: 100%;
     max-height: 92dvh;
-    border-radius: 14px 14px 0 0;
+    border-radius: var(--pg-r-modal) var(--pg-r-modal) 0 0;
+    border-bottom: none;
+    box-shadow: none;
   }
 
   .share-header,

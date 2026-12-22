@@ -5,6 +5,10 @@ import type { Cluster } from '../../types/board';
 import { CLUSTER_COLORS } from '../../types/board';
 import { useBoardStore } from '../../store/boardStore';
 
+const INK = '#1d1a2f';
+const HALO = '#ffd84d';
+const FONT = "'Nunito Variable', Nunito, system-ui, sans-serif";
+
 interface ClusterLabelProps {
   cluster: Cluster;
   isSelected: boolean;
@@ -85,8 +89,9 @@ export const ClusterLabel: React.FC<ClusterLabelProps> = ({
     addCardToCluster(cluster.id);
   };
 
-  const badgeText = cluster.label.toUpperCase();
-  const badgeWidth = Math.max(90, Math.min(240, badgeText.length * 8.5 + 44));
+  const badgeText = cluster.label;
+  const badgeWidth = Math.max(90, Math.min(260, badgeText.length * 7.6 + 48));
+  const plusFill = theme.text === '#ffffff' ? 'rgba(255, 255, 255, 0.22)' : 'rgba(29, 26, 47, 0.12)';
 
   return (
     <>
@@ -131,6 +136,20 @@ export const ClusterLabel: React.FC<ClusterLabelProps> = ({
           onDragEnd(cluster.id, newX, newY);
         }}
       >
+        {/* Selection halo */}
+        {isSelected && (
+          <Rect
+            x={-5}
+            y={-5}
+            width={cluster.width + 10}
+            height={cluster.height + 10}
+            cornerRadius={27}
+            stroke={HALO}
+            strokeWidth={6}
+            listening={false}
+          />
+        )}
+
         {/* Main Cluster Container Box */}
         <Rect
           ref={rectRef}
@@ -139,14 +158,10 @@ export const ClusterLabel: React.FC<ClusterLabelProps> = ({
           width={cluster.width}
           height={cluster.height}
           fill={theme.bg}
-          stroke={isSelected ? '#c0392b' : theme.border}
-          strokeWidth={isSelected ? 2 : 1.5}
-          dash={isSelected ? undefined : [6, 4]}
-          cornerRadius={10}
+          stroke={theme.border}
+          strokeWidth={isSelected ? 3 : 2}
+          cornerRadius={22}
           name="cluster-bg"
-          shadowColor="rgba(0, 0, 0, 0.04)"
-          shadowBlur={8}
-          shadowOffsetY={2}
         />
 
         {/* Top Header Badge Pill */}
@@ -155,20 +170,23 @@ export const ClusterLabel: React.FC<ClusterLabelProps> = ({
             width={badgeWidth}
             height={28}
             fill={theme.badgeBg}
-            cornerRadius={6}
-            shadowColor="rgba(0, 0, 0, 0.25)"
-            shadowBlur={6}
+            stroke={INK}
+            strokeWidth={2}
+            cornerRadius={14}
+            shadowColor={INK}
+            shadowOffsetX={2}
             shadowOffsetY={2}
+            shadowBlur={0}
+            shadowOpacity={1}
           />
 
           <Text
             x={12}
-            y={8}
+            y={7.5}
             text={badgeText}
-            fontFamily="'Inter', sans-serif"
-            fontSize={11}
-            fontStyle="bold"
-            letterSpacing={1.2}
+            fontFamily={FONT}
+            fontSize={12.5}
+            fontStyle="800"
             fill={theme.text}
             listening={false}
             width={badgeWidth - 36}
@@ -186,17 +204,17 @@ export const ClusterLabel: React.FC<ClusterLabelProps> = ({
             <Rect
               width={16}
               height={16}
-              fill="rgba(255, 255, 255, 0.2)"
-              cornerRadius={3}
+              fill={plusFill}
+              cornerRadius={8}
             />
             <Text
               x={3.5}
               y={1.5}
               text="+"
-              fontFamily="'Inter', sans-serif"
+              fontFamily={FONT}
               fontSize={13}
-              fontStyle="bold"
-              fill="#ffffff"
+              fontStyle="800"
+              fill={theme.text}
               listening={false}
             />
           </Group>
@@ -221,14 +239,12 @@ export const ClusterLabel: React.FC<ClusterLabelProps> = ({
             }
             return newBox;
           }}
-          anchorSize={8}
-          anchorCornerRadius={4}
-          anchorStroke="#c0392b"
-          anchorFill="#ffffff"
-          anchorStrokeWidth={1.5}
-          borderStroke="#c0392b"
-          borderStrokeWidth={1.5}
-          borderDash={[4, 3]}
+          anchorSize={9}
+          anchorCornerRadius={3}
+          anchorStroke={INK}
+          anchorFill={HALO}
+          anchorStrokeWidth={2}
+          borderEnabled={false}
           onTransformEnd={handleTransformEnd}
         />
       )}

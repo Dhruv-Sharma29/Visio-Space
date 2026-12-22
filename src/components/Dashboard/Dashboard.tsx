@@ -6,7 +6,7 @@ import { boardService, type BoardSummary } from '../../services/boardService';
 import { projectService } from '../../services/projectService';
 import { BOARD_TEMPLATES } from '../../data/templates';
 import { INTERVIEW_SAMPLE_STATE, INTERVIEW_SAMPLE_TITLE } from '../../data/interviewSynthesis';
-import { IconImport, IconTrash, IconEdit, IconCopy, IconPushpin, IconSettings, IconFolder } from '../Icons/Icons';
+import { IconImport, IconTrash, IconEdit, IconCopy, IconStickyNote, IconSettings, IconFolder } from '../Icons/Icons';
 import { SettingsModal } from '../Settings/SettingsModal';
 import type { BoardProject, BoardState } from '../../types/board';
 import './Dashboard.css';
@@ -427,7 +427,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         ) : filteredBoards.length === 0 ? (
           <div className="dashboard-empty-state">
             <div className="dashboard-empty-icon">
-              <IconPushpin size={36} color="#a3312b" />
+              <IconStickyNote size={30} />
             </div>
             {boards.length === 0 ? (
               <>
@@ -492,7 +492,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
               >
                 {/* Visual Preview */}
                 <div className="board-card-preview">
-                  <div className="board-card-pin" />
                   <div className="board-card-sketch">
                     <div className="sketch-card c1" />
                     <div className="sketch-card c2" />
@@ -790,8 +789,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         height: 28,
                         borderRadius: '50%',
                         backgroundColor: color,
-                        border: newProjectColor === color ? '2px solid #241c17' : '1px solid rgba(0,0,0,0.2)',
-                        transform: newProjectColor === color ? 'scale(1.15)' : 'none',
+                        border: newProjectColor === color ? '3px solid var(--pg-ink)' : '2px solid var(--pg-ink)',
+                        boxShadow: newProjectColor === color ? 'var(--pg-shadow-sm)' : 'none',
                         cursor: 'pointer',
                       }}
                       onClick={() => setNewProjectColor(color)}
@@ -833,7 +832,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
 
             <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <p style={{ margin: '0 0 8px', fontSize: 13, color: '#6a5d4f' }}>
+              <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--pg-muted)' }}>
                 Select a project folder for this board:
               </p>
 

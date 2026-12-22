@@ -1,40 +1,41 @@
 .confirm-delete-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(var(--chrome-bg-alt-rgb), 0.65);
-  backdrop-filter: blur(5px);
+  background-color: rgba(var(--pg-ink-rgb), 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 9999;
-  animation: fadeIn 0.15s ease-out;
+  font-family: var(--font-ui);
 }
 
 .confirm-delete-modal {
-  background: #fdfaf4;
+  background: var(--pg-surface);
   width: 460px;
   max-width: calc(100vw - 32px);
-  border-radius: 12px;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  border: var(--pg-border);
+  border-radius: var(--pg-r-modal);
+  box-shadow: var(--pg-shadow-lg);
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  animation: scaleUp 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--pg-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .confirm-delete-modal {
+    animation: confirmDeletePop 140ms ease-out;
+  }
+}
+
+@keyframes confirmDeletePop {
+  from { transform: translateY(6px) scale(0.98); }
+  to { transform: none; }
 }
 
 .confirm-delete-tape {
-  position: absolute;
-  top: -8px;
-  left: 50%;
-  transform: translateX(-50%) rotate(-1deg);
-  width: 90px;
-  height: 22px;
-  background: rgba(212, 175, 55, 0.5);
-  border: 1px dashed rgba(160, 111, 66, 0.4);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  z-index: 10;
-  pointer-events: none;
+  display: none;
 }
 
 .confirm-delete-header {
@@ -42,15 +43,16 @@
   display: flex;
   align-items: flex-start;
   gap: 16px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 }
 
 .confirm-delete-icon-wrap {
   width: 44px;
   height: 44px;
-  border-radius: 10px;
-  background: #fde8e8;
-  color: var(--accent);
+  border-radius: var(--pg-r-btn);
+  border: var(--pg-border);
+  background: var(--pg-danger);
+  color: var(--pg-on-accent);
+  box-shadow: var(--pg-shadow-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -59,26 +61,27 @@
 
 .confirm-delete-title {
   margin: 0;
-  font-family: 'Inter', sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--pg-ink);
 }
 
 .confirm-delete-target {
   margin: 4px 0 0 0;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-ui);
   font-size: 14px;
-  color: #8c7355;
-  font-style: italic;
+  font-weight: 700;
+  color: var(--pg-muted);
 }
 
 .confirm-delete-body {
-  padding: 18px 24px;
-  font-family: 'Inter', sans-serif;
+  padding: 0 24px 20px;
+  font-family: var(--font-ui);
   font-size: 14px;
+  font-weight: 500;
   line-height: 1.5;
-  color: #4a3e36;
+  color: var(--pg-ink);
 }
 
 .confirm-delete-body p {
@@ -87,72 +90,73 @@
 
 .confirm-delete-actions {
   padding: 16px 24px 20px 24px;
-  background: #f7f1e6;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  background: var(--pg-surface-alt);
+  border-top: var(--pg-border);
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
-.confirm-btn-cancel {
+.confirm-btn-cancel,
+.confirm-btn-ungroup,
+.confirm-btn-danger {
   padding: 9px 16px;
-  border-radius: 6px;
-  border: 1px solid #d4c8b8;
-  background: #ffffff;
-  color: #55483d;
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  font-weight: 600;
+  border-radius: var(--pg-r-btn);
+  border: var(--pg-border);
+  box-shadow: var(--pg-shadow-sm);
+  font-family: var(--font-ui);
+  font-size: 14px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.confirm-btn-cancel:hover {
-  background: #ede4d4;
-  color: var(--ink);
+.confirm-btn-cancel {
+  background: var(--pg-surface);
+  color: var(--pg-ink);
+  font-weight: 700;
 }
 
 .confirm-btn-ungroup {
-  padding: 9px 16px;
-  border-radius: 6px;
-  border: 1px solid #2d3748;
-  background: #2d3748;
-  color: #f7fafc;
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.15s ease;
-}
-
-.confirm-btn-ungroup:hover {
-  background: #1a202c;
-  border-color: #1a202c;
-  transform: translateY(-1px);
+  background: var(--pg-lavender);
+  color: var(--pg-ink);
+  font-weight: 700;
 }
 
 .confirm-btn-danger {
-  padding: 9px 16px;
-  border-radius: 6px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: #ffffff;
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.15s ease;
+  background: var(--pg-danger);
+  color: var(--pg-on-accent);
+  font-weight: 800;
 }
 
-.confirm-btn-danger:hover {
-  background: #a93226;
-  border-color: #a93226;
-  transform: translateY(-1px);
+.confirm-btn-cancel:focus-visible,
+.confirm-btn-ungroup:focus-visible,
+.confirm-btn-danger:focus-visible {
+  outline: 3px solid var(--pg-highlight);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .confirm-btn-cancel,
+  .confirm-btn-ungroup,
+  .confirm-btn-danger {
+    transition: transform var(--pg-ease), box-shadow var(--pg-ease);
+  }
+
+  .confirm-btn-cancel:hover,
+  .confirm-btn-ungroup:hover,
+  .confirm-btn-danger:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--pg-shadow-md);
+  }
+
+  .confirm-btn-cancel:active,
+  .confirm-btn-ungroup:active,
+  .confirm-btn-danger:active {
+    transform: translate(1px, 1px);
+    box-shadow: var(--pg-shadow-sm);
+  }
 }
