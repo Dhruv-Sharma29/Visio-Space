@@ -7,7 +7,7 @@
 
 **A free, open-source collaborative whiteboard for student project teams turning user-interview notes into a problem statement, with conflict-free real-time sync and permissions enforced and tested in the database.**
 
-Status: the synthesis flow, sync and database security are built and tested; not deployed yet, and the pilot has not run. 58 tests pass; last green CI: `357f861` on `product-v3`. <!-- TODO: live demo link once deployed. -->
+Status: the synthesis flow, sync and database security are built and tested; not deployed yet, and the pilot has not run. 63 tests pass in `npm run release:check`, which CI runs on every push (see the badge). <!-- TODO: live demo link once deployed. -->
 
 - **What it does:** paste your notes, get one card per quote tagged with the interview it came from, group the quotes into themes, vote, and export a one-page synthesis summary for your report or viva.
 - **Scope:** an infinite canvas (cards, shapes, connectors, groups, vote dots, comments, version history) that runs locally in the browser, and syncs live between teammates when connected to Supabase.
