@@ -23,14 +23,29 @@ Built with React 19, TypeScript, Vite, Konva, Zustand, Yjs, Supabase (Postgres, 
 
 ```mermaid
 flowchart LR
-    U["You: add, move or vote"] --> S["Board store"]
-    S -->|"local change"| Y["Yjs document"]
-    Y -->|"delta"| P["Channel policy"]
-    P -->|"editor"| C["Private channel"]
-    P -->|"viewer or stranger"| X["Rejected"]
-    C -->|"live update"| T["Teammate boards"]
-    Y -->|"append: editors only"| L["Postgres update log"]
-    L -->|"open board: snapshot and later updates"| Y
+    U["You and your teammates"] --> UI["Canvas UI: cards, groups, votes"]
+    subgraph APP["Browser app"]
+        UI --> ST["Board store"]
+        ST -->|"local change"| YD["Yjs document per board"]
+        YD -->|"remote change"| ST
+        UI --> SV["Services: accounts, sharing, comments, analytics"]
+        UI -->|"export"| EX["Summary PDF or Markdown"]
+    end
+    subgraph SB["Supabase"]
+        AU["Auth"]
+        PO["Channel policy"]
+        RT["Private realtime channels"]
+        DB["Postgres with row-level security"]
+    end
+    YD -->|"delta"| PO
+    PO -->|"editor"| RT
+    PO -->|"viewer or stranger"| RJ["Rejected"]
+    RT -->|"live update"| TM["Teammate boards"]
+    YD -->|"append: editors only"| DB
+    DB -->|"open board: snapshot and later updates"| YD
+    SV --> AU
+    SV --> DB
+    YD -.->|"no Supabase settings"| LM["Local mode: browser storage, tab sync"]
 ```
 
 Edits to different cards, or to different fields of one card (one person moves it while another retitles it), all survive. Two edits to the same field converge to one value on every client. Undo is per user: it reverts only your own changes, never a teammate's. The full system overview (browser app, services, Supabase Auth, Realtime and Postgres, local mode) is in [docs/02-architecture.md](docs/02-architecture.md).
