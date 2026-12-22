@@ -164,7 +164,7 @@ export function AuthScreen({ onContinueGuest, onClose, isModal = false }: AuthSc
         </button>
       )}
       <img src="/visiospace-mark.svg" alt="" className="auth-logo" />
-      <p className="auth-kicker">VisioSpace · V2</p>
+      <p className="auth-kicker">VisioSpace</p>
       <h1>
         {mode === 'sign-in' && 'Welcome back.'}
         {mode === 'sign-up' && 'Create your account.'}
