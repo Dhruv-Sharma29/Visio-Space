@@ -1585,6 +1585,15 @@ grant execute on function public.update_board_collaborator_role(uuid, uuid, text
 grant execute on function public.remove_board_collaborator(uuid, uuid) to authenticated;
 grant execute on function public.get_board_collaborators(uuid) to authenticated;
 
+-- Included source: supabase/migrations/20261225_drop_unused_mentions.sql
+-- VisioSpace: drop public.mentions and public.comment_mentions, left over from
+-- the v2 comments design. Nothing reads or writes them: @mentions become rows in
+-- public.notifications (commentService.notifyMentions). Nothing references them;
+-- on the live project both were empty.
+
+drop table if exists public.mentions;
+drop table if exists public.comment_mentions;
+
 
 notify pgrst, 'reload schema';
 commit;

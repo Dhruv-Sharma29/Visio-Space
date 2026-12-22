@@ -90,7 +90,18 @@ A team is a board with a `board_created` event.
 | `retention_eligible` | created at least 21 days ago |
 | `retained` | eligible, and any event between day 14 and day 21 |
 
-<!-- TODO: describe supabase/migrations/20261224_revoke_unneeded_rpc.sql here (written after this doc). -->
+### Hardening and cleanup
+
+`supabase/migrations/20261224_revoke_unneeded_rpc.sql` removes functions the app
+never calls from the API. Trigger functions can no longer be called over
+`/rest/v1/rpc` (they still run as triggers). The collaborator, pruning and
+`user_belongs_to_board` functions are callable by signed-in users only. The
+`can_*`/`is_*` helpers stay callable by everyone, because RLS policies run them
+as the caller and they only answer about the caller.
+
+`supabase/migrations/20261225_drop_unused_mentions.sql` drops `public.mentions`
+and `public.comment_mentions`, empty tables from the v2 comments design.
+Mentions are stored as notifications.
 
 ## Verification
 
