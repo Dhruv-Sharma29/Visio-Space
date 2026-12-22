@@ -1,5 +1,7 @@
 # Supabase setup
 
+This doc answers how to set up the Supabase database for VisioSpace, which migrations an existing project needs, and how to read the pilot metrics.
+
 The app's Supabase URL must match the project selected in the dashboard.
 
 ## Empty project
@@ -87,6 +89,8 @@ A team is a board with a `board_created` event.
 | `completed` | a summary was exported (`summary_exported`) |
 | `retention_eligible` | created at least 21 days ago |
 | `retained` | eligible, and any event between day 14 and day 21 |
+
+<!-- TODO: describe supabase/migrations/20261224_revoke_unneeded_rpc.sql here (written after this doc). -->
 
 ## Verification
 
