@@ -100,5 +100,5 @@ Start with [docs/02-architecture.md](docs/02-architecture.md), then the [docs in
 ## Data, authors and license
 
 - Data: no external datasets. The sample board uses fictional notes from 3 interviews.
-- Built by Dhruv Sharma with Akhil-00001, HIMU_BUTOLA, Jatin Kukkar and NewUsername (by commit author name; see the git history for who built what). <!-- TODO: who built what, per contributor. -->
+- Author: Dhruv Sharma.
 - VisioSpace is a student project. It's free and non-commercial. License: [MIT](LICENSE).
