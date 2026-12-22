@@ -288,6 +288,10 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 200;
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
 
   padding: 6px 16px;
   background: rgba(var(--chrome-bg-rgb), 0.78);
@@ -378,6 +382,10 @@
   .canvas-top-right {
     gap: 8px;
     flex-wrap: wrap;
+    /* Let the cluster narrow to the screen so the wrap above applies. */
+    flex-shrink: 1;
+    min-width: 0;
+    max-width: 100%;
   }
 }
 
@@ -392,4 +400,8 @@
     width: 110px;
     min-width: 80px;
   }
+}
+/* Keyboard shortcut hints mean nothing on touch screens. */
+@media (pointer: coarse) {
+  .app-hint-bar { display: none; }
 }

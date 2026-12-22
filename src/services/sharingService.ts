@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase.ts';
 import type { BoardCollaborator, BoardRole, BoardShareSettings, PublicAccessLevel } from '../types/board.ts';
+import { track } from './analyticsService.ts';
 
 const LOCAL_SHARE_PREFIX = 'visiospace_share_config_';
 const LOCAL_COLLABORATORS_PREFIX = 'visiospace_board_collaborators_';
@@ -36,6 +37,16 @@ function saveLocalCollaborators(boardId: string, list: BoardCollaborator[]) {
   try {
     localStorage.setItem(`${LOCAL_COLLABORATORS_PREFIX}${boardId}`, JSON.stringify(list));
   } catch {}
+}
+
+/** collaborator_joined: the first time a non-owner opens a cloud board on this device. */
+function trackJoinOnce(boardId: string, userId: string) {
+  const key = `visiospace_joined_${boardId}_${userId}`;
+  try {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, '1');
+  } catch {}
+  track('collaborator_joined', boardId);
 }
 
 export const sharingService = {
@@ -119,20 +130,14 @@ export const sharingService = {
       return;
     }
 
-    try {
-      const { error } = await supabase
-        .from('boards')
-        .update({ public_access: publicAccess })
-        .eq('id', boardId);
-
-      if (error) {
-        const current = getLocalShareConfig(boardId);
-        saveLocalShareConfig(boardId, { ...current, publicAccess });
-      }
-    } catch {
-      const current = getLocalShareConfig(boardId);
-      saveLocalShareConfig(boardId, { ...current, publicAccess });
-    }
+    // A refused cloud update must surface, or the UI would claim a link works when it doesn't.
+    const { data, error } = await supabase
+      .from('boards')
+      .update({ public_access: publicAccess })
+      .eq('id', boardId)
+      .select('id');
+    if (error) throw new Error(error.message);
+    if (!data?.length) throw new Error('Only the board owner and invited editors can change link access');
   },
 
   /**
@@ -385,20 +390,29 @@ export const sharingService = {
   /**
    * Resolves the user's role on the board: 'owner' | 'editor' | 'viewer'.
    */
+  /**
+   * The role the UI should offer. A link's `role` can lower access but never
+   * raise it, and signed-out visitors only view cloud boards. This is a UI
+   * hint: the database refuses writes from anyone get_board_role doesn't allow.
+   */
   async resolveUserRole(
     boardId: string,
     userId?: string | null,
     shareToken?: string | null,
     queryRole?: string | null
   ): Promise<BoardRole> {
-    // 1. Explicit query param override (e.g. ?role=viewer in share link)
-    if (queryRole === 'viewer') return 'viewer';
-    if (queryRole === 'editor' && !userId) {
-      // Guest with editor link
-      return 'editor';
-    }
+    const role = await this.resolveBoardRole(boardId, userId, shareToken);
+    if (role === 'owner') return role;
+    if (supabase && !boardId.startsWith('board-') && !userId) return 'viewer';
+    return queryRole === 'viewer' ? 'viewer' : role;
+  },
 
-    // 2. Local board resolution
+  async resolveBoardRole(
+    boardId: string,
+    userId?: string | null,
+    shareToken?: string | null
+  ): Promise<BoardRole> {
+    // Local board resolution
     if (boardId.startsWith('board-') || !supabase) {
       const collaborators = getLocalCollaborators(boardId);
       if (userId) {
@@ -422,7 +436,7 @@ export const sharingService = {
       return 'owner'; // Local creator is owner
     }
 
-    // 3. Supabase Cloud resolution
+    // Supabase Cloud resolution
     try {
       // Check RPC
       const { data: roleData, error: roleError } = await supabase.rpc('get_board_role', {
@@ -431,6 +445,7 @@ export const sharingService = {
 
       if (!roleError && roleData) {
         if (roleData === 'owner' || roleData === 'editor' || roleData === 'viewer') {
+          if (roleData !== 'owner' && userId) trackJoinOnce(boardId, userId);
           return roleData as BoardRole;
         }
       }
@@ -472,7 +487,7 @@ export const sharingService = {
 
       return 'viewer';
     } catch {
-      return queryRole === 'viewer' ? 'viewer' : 'editor';
+      return 'viewer';
     }
   },
 };

@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useBoardStore } from '../../store/boardStore';
 import { parseBoardImport, type ParsedImport } from '../../utils/importBoard';
+import { parseInterviewNotes, type NameReplacement, type NotesSplit } from './interviewNotes';
 import { normalizeBoardState } from '../../utils/boardValidation';
 import { computeBoardBounds, DEFAULT_BOARD_VERTICAL_GAP } from '../../utils/multiBoardLayout';
 import type { BoardState } from '../../types/board';
-import { IconImport, IconJson, IconText } from '../Icons/Icons';
+import { IconImport, IconJson, IconText, IconComment } from '../Icons/Icons';
 import './ImportModal.css';
 
-type ImportFormat = 'json' | 'csv' | 'markdown';
+type ImportFormat = 'notes' | 'json' | 'csv' | 'markdown';
 interface Props { isOpen: boolean; onClose: () => void; }
 
 interface BoardFilePreview {
@@ -29,6 +30,7 @@ interface BoardFilePreview {
 }
 
 const OPTIONS: Array<{ id: ImportFormat; title: string; description: string; accept: string; icon: React.ReactNode }> = [
+  { id: 'notes', title: 'Interview notes', description: 'Paste notes: one quote per card, tagged with its interview.', accept: '', icon: <IconComment size={24} /> },
   { id: 'csv', title: 'CSV cards', description: 'Turn spreadsheet rows into sticky cards.', accept: '.csv', icon: <IconImport size={24} /> },
   { id: 'markdown', title: 'Markdown cards', description: 'Turn bullets and headings into sticky cards.', accept: '.md,.markdown,.txt', icon: <IconText size={24} /> },
   { id: 'json', title: 'JSON board', description: 'Restore VisioSpace board backups or import multiple boards.', accept: '.json', icon: <IconJson size={24} /> },
@@ -43,6 +45,10 @@ export const ImportModal: React.FC<Props> = ({ isOpen, onClose }) => {
   const [gap, setGap] = useState<number>(DEFAULT_BOARD_VERTICAL_GAP);
   const [filename, setFilename] = useState('');
   const [fileError, setFileError] = useState('');
+  const [notesText, setNotesText] = useState('');
+  const [notesLabel, setNotesLabel] = useState('Interview 1');
+  const [notesSplit, setNotesSplit] = useState<NotesSplit>('line');
+  const [replacements, setReplacements] = useState<NameReplacement[]>([{ find: '', replace: '' }]);
 
   const { importCards, importFromJSON, importMultipleBoards, zoomToFit } = useBoardStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -55,6 +61,8 @@ export const ImportModal: React.FC<Props> = ({ isOpen, onClose }) => {
     setGap(DEFAULT_BOARD_VERTICAL_GAP);
     setFilename('');
     setFileError('');
+    setNotesText('');
+    setReplacements([{ find: '', replace: '' }]);
   };
 
   const close = () => {
@@ -176,6 +184,23 @@ export const ImportModal: React.FC<Props> = ({ isOpen, onClose }) => {
     });
   };
 
+  const updateNotes = (next: { text?: string; label?: string; split?: NotesSplit; replacements?: NameReplacement[] }) => {
+    const text = next.text ?? notesText;
+    const label = next.label ?? notesLabel;
+    const split = next.split ?? notesSplit;
+    const reps = next.replacements ?? replacements;
+    if (next.text !== undefined) setNotesText(text);
+    if (next.label !== undefined) setNotesLabel(label);
+    if (next.split !== undefined) setNotesSplit(split);
+    if (next.replacements !== undefined) setReplacements(reps);
+    setParsed(text.trim() ? parseInterviewNotes(text, label, split, reps) : null);
+  };
+
+  const updateReplacement = (index: number, field: keyof NameReplacement, value: string) => {
+    const reps = replacements.map((r, i) => i === index ? { ...r, [field]: value } : r);
+    updateNotes({ replacements: reps.at(-1)?.find ? [...reps, { find: '', replace: '' }] : reps });
+  };
+
   const validBoards = boardFiles.filter(bf => bf.data && !bf.error);
   const totalItemCount = validBoards.reduce((sum, b) => sum + b.itemCount, 0);
 
@@ -197,6 +222,10 @@ export const ImportModal: React.FC<Props> = ({ isOpen, onClose }) => {
 
     if (!parsed) return;
     importCards(parsed.cards);
+    if (format === 'notes') {
+      // Next paste is most likely the next interview.
+      setNotesLabel(label => label.replace(/\d+$/, n => String(Number(n) + 1)));
+    }
     zoomToFit();
     close();
   };
@@ -225,7 +254,7 @@ export const ImportModal: React.FC<Props> = ({ isOpen, onClose }) => {
             <span className="import-modal-header-icon"><IconImport size={22} /></span>
             <h2 className="import-modal-title">Import</h2>
           </div>
-          <button className="import-modal-close" onClick={close}>✕</button>
+          <button type="button" className="import-modal-close" onClick={close} aria-label="Close">✕</button>
         </div>
 
         {!format ? (
@@ -246,7 +275,54 @@ export const ImportModal: React.FC<Props> = ({ isOpen, onClose }) => {
           <div className="import-modal-content">
             <button className="import-back" onClick={() => chooseFormat(null)}>← Back to formats</button>
 
-            {format === 'json' ? (
+            {format === 'notes' ? (
+              <>
+                <p className="import-modal-subtitle">
+                  Paste the notes from one interview. Each line (or paragraph) becomes a quote card labelled with the interview it came from.
+                </p>
+                <div className="import-notes-row">
+                  <label className="import-notes-field">
+                    <span>Interview label</span>
+                    <input value={notesLabel} onChange={e => updateNotes({ label: e.target.value })} placeholder="Interview 1" />
+                  </label>
+                  <label className="import-notes-field">
+                    <span>One card per</span>
+                    <select value={notesSplit} onChange={e => updateNotes({ split: e.target.value as NotesSplit })}>
+                      <option value="line">Line</option>
+                      <option value="paragraph">Paragraph (blank line between)</option>
+                    </select>
+                  </label>
+                </div>
+                <textarea
+                  className="import-notes-text"
+                  rows={7}
+                  value={notesText}
+                  onChange={e => updateNotes({ text: e.target.value })}
+                  placeholder={'I walked to three labs to find one oscilloscope that worked.\nNobody knows who has the soldering kits right now.'}
+                  aria-label="Interview notes"
+                />
+                <div className="import-anonymise">
+                  <strong>Anonymise before importing</strong>
+                  <p className="import-warning">Remove interviewees' personal details (names, phone numbers, emails, roll numbers). Replace each name with a code:</p>
+                  {replacements.map((r, i) => (
+                    <div key={i} className="import-notes-row">
+                      <input value={r.find} onChange={e => updateReplacement(i, 'find', e.target.value)} placeholder="Name, e.g. Priya" aria-label="Name to replace" />
+                      <span aria-hidden="true">→</span>
+                      <input value={r.replace} onChange={e => updateReplacement(i, 'replace', e.target.value)} placeholder="Code, e.g. P1" aria-label="Replace with" />
+                    </div>
+                  ))}
+                </div>
+                {parsed && (
+                  <>
+                    <p className="import-count">{parsed.cards.length} quote cards tagged “{parsed.cards[0]?.eyebrow ?? notesLabel}”.</p>
+                    <div className="import-preview">
+                      {parsed.cards.slice(0, 8).map((card, i) => <div key={i} className="import-preview-row">{card.title}</div>)}
+                      {parsed.cards.length > 8 && <div className="import-preview-row">…and {parsed.cards.length - 8} more</div>}
+                    </div>
+                  </>
+                )}
+              </>
+            ) : format === 'json' ? (
               <>
                 <p className="import-modal-subtitle">
                   Select one or more VisioSpace JSON board files. Multiple boards will be previewed and arranged vertically without overlapping.

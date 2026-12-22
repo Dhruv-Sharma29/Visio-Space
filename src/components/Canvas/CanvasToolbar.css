@@ -28,8 +28,8 @@
   animation: toolbarAppear 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
-.canvas-toolbar--left { left: 14px; top: 50%; transform: translateY(-50%); flex-direction: column; max-height: calc(100vh - 24px); overflow-y: auto; overflow-x: visible; }
-.canvas-toolbar--right { right: 14px; top: 50%; transform: translateY(-50%); flex-direction: column; max-height: calc(100vh - 24px); overflow-y: auto; overflow-x: visible; }
+.canvas-toolbar--left { left: 14px; top: 50%; transform: translateY(-50%); flex-direction: column; max-height: calc(100vh - 84px); overflow-y: auto; overflow-x: visible; }
+.canvas-toolbar--right { right: 14px; top: 50%; transform: translateY(-50%); flex-direction: column; max-height: calc(100vh - 84px); overflow-y: auto; overflow-x: visible; }
 .canvas-toolbar--top { top: 14px; left: 50%; transform: translateX(-50%); flex-direction: row; max-width: calc(100vw - 24px); overflow-x: auto; overflow-y: visible; }
 .canvas-toolbar--bottom { bottom: 14px; left: 50%; transform: translateX(-50%); flex-direction: row; max-width: calc(100vw - 24px); overflow-x: auto; overflow-y: visible; }
 

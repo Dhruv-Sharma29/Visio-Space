@@ -2,6 +2,7 @@ import { useState, useEffect, type FormEvent } from 'react';
 import { useAuth } from './AuthContext';
 import { profileService } from '../services/profileService';
 import { cleanUsername, validateUsernameFormat, validateFullName } from '../utils/profileValidation';
+import { PrivacyNote } from '../components/Privacy/PrivacyNote';
 import './AuthScreen.css';
 
 interface AuthScreenProps {
@@ -24,6 +25,7 @@ export function AuthScreen({ onContinueGuest, onClose, isModal = false }: AuthSc
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState<'info' | 'error'>('info');
   const [submitting, setSubmitting] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
 
   // Debounced username availability validation on sign-up
   useEffect(() => {
@@ -336,20 +338,29 @@ export function AuthScreen({ onContinueGuest, onClose, isModal = false }: AuthSc
           </button>
         </>
       )}
+
+      <button className="auth-privacy-link" type="button" onClick={() => setPrivacyOpen(true)}>
+        Privacy: what we store and how to delete it
+      </button>
     </section>
   );
+  const privacy = privacyOpen && <PrivacyNote onClose={() => setPrivacyOpen(false)} />;
 
   if (isModal) {
     return (
-      <div className="auth-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
-        {cardContent}
-      </div>
+      <>
+        <div className="auth-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
+          {cardContent}
+        </div>
+        {privacy}
+      </>
     );
   }
 
   return (
     <main className="auth-screen">
       {cardContent}
+      {privacy}
     </main>
   );
 }

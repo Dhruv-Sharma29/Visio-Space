@@ -11,7 +11,7 @@
 .import-modal-close:hover { background: rgba(0,0,0,.05); color: var(--ink); }
 .import-modal-content { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; overflow-y: auto; }
 .import-modal-subtitle { margin: 0; color: var(--ink-muted); font-size: 13px; line-height: 1.5; }
-.import-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.import-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .import-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 168px; padding: 16px; text-align: left; border: 1px solid var(--paper-border); border-radius: 6px; background: #fff; color: var(--ink); cursor: pointer; transition: .18s ease; }
 .import-card:hover, .import-card:focus-visible { border-color: var(--brand); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(var(--brand-rgb), .12); outline: none; }
 .import-card-icon { display: flex; color: var(--brand); }
@@ -97,3 +97,11 @@
   .import-board-summary-bar { flex-direction: column; align-items: flex-start; }
   .import-board-name { max-width: 160px; }
 }
+
+/* Interview notes */
+.import-notes-row { display: flex; align-items: center; gap: 10px; }
+.import-notes-field { display: flex; flex: 1; flex-direction: column; gap: 4px; color: var(--ink-muted); font-size: 12px; font-weight: 600; }
+.import-notes-row input, .import-notes-row select, .import-notes-text { flex: 1; min-width: 0; padding: 7px 9px; border: 1px solid var(--paper-border); border-radius: 4px; background: #fff; color: var(--ink); font: inherit; font-size: 13px; }
+.import-notes-text { resize: vertical; line-height: 1.45; }
+.import-notes-row input:focus, .import-notes-row select:focus, .import-notes-text:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+.import-anonymise { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--paper-border); border-radius: 6px; background: var(--paper-bg-alt); color: var(--ink); font-size: 13px; }

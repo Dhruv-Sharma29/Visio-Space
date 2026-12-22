@@ -1,3 +1,4 @@
+import { track } from '../services/analyticsService';
 import type { StateCreator } from 'zustand';
 import type { BoardStore } from './boardStoreTypes';
 import type { Card, ImageItem } from '../types/board';
@@ -65,6 +66,7 @@ export const createContentActions: StateCreator<BoardStore, [], [], Actions> = (
   },
 
   importCards: (cardsToImport) => {
+    track('notes_imported');
     if (cardsToImport.length === 0) return [];
 
     const { cards, shapes, clusters, textItems, voteDots } = get();
@@ -241,7 +243,7 @@ export const createContentActions: StateCreator<BoardStore, [], [], Actions> = (
   updateTextItem: (id, updates) => { get().pushHistory(); set(state => ({ textItems: state.textItems.map(t => t.id === id ? { ...t, ...updates, updatedAt: new Date().toISOString() } : t) })); },
   deleteTextItem: (id) => { get().pushHistory(); set(state => ({ textItems: state.textItems.filter(t => t.id !== id), selectedIds: state.selectedIds.filter(s => s !== id) })); },
   moveTextItem: (id, x, y) => set(state => ({ textItems: state.textItems.map(t => t.id === id ? { ...t, x, y } : t) })),
-  addVoteDot: (x, y, color = 'red') => { const id = uuidv4(); get().pushHistory(); set(state => ({ voteDots: [...state.voteDots, { id, x, y, color, zIndex: getMaxZIndex(state.cards, state.shapes) + 1, createdAt: new Date().toISOString() }], selectedIds: [id] })); return id; },
+  addVoteDot: (x, y, color = 'red') => { const id = uuidv4(); get().pushHistory(); track('vote_cast'); set(state => ({ voteDots: [...state.voteDots, { id, x, y, color, zIndex: getMaxZIndex(state.cards, state.shapes) + 1, createdAt: new Date().toISOString() }], selectedIds: [id] })); return id; },
   deleteVoteDot: (id) => { get().pushHistory(); set(state => ({ voteDots: state.voteDots.filter(d => d.id !== id), selectedIds: state.selectedIds.filter(s => s !== id) })); },
   moveVoteDot: (id, x, y) => set(state => ({ voteDots: state.voteDots.map(d => d.id === id ? { ...d, x, y } : d) })),
 

@@ -1,0 +1,87 @@
+/* Privacy note and feedback dialogs reuse the share modal's frame (ShareModal.css). */
+.share-modal-overlay.privacy-overlay {
+  z-index: 1100;
+}
+
+.share-modal-body.privacy-body {
+  display: block;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--chrome-fg);
+}
+
+.privacy-body h3 {
+  margin: 14px 0 4px;
+  font-size: 13.5px;
+  color: var(--chrome-fg-strong);
+}
+
+.privacy-body h3:first-child {
+  margin-top: 0;
+}
+
+.privacy-body p,
+.privacy-body ul {
+  margin: 0 0 6px;
+}
+
+.privacy-body ul {
+  padding-left: 18px;
+}
+
+.privacy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.privacy-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--gold);
+  font: inherit;
+  font-size: 12.5px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.feedback-textarea {
+  width: 100%;
+  min-height: 120px;
+  resize: vertical;
+  box-sizing: border-box;
+  background: rgba(var(--chrome-bg-alt-rgb), 0.7);
+  border: 1px solid rgba(var(--chrome-fg-rgb), 0.15);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--chrome-fg-strong);
+  font: inherit;
+  font-size: 13px;
+}
+
+.feedback-textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+.feedback-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12.5px;
+}
+
+.feedback-hint {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: rgba(var(--chrome-fg-rgb), 0.7);
+}
+
+.share-modal-body.feedback-body {
+  gap: 8px;
+}

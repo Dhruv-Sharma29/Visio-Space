@@ -283,7 +283,7 @@ export const StickyCard: React.FC<StickyCardProps> = ({
             fontStyle="bold"
             letterSpacing={1.4}
             fill={colors.eyebrow}
-            wrap="char"
+            wrap="word"
             ellipsis={true}
             height={EYEBROW_FONT_SIZE * 1.2}
             listening={false}
@@ -302,7 +302,7 @@ export const StickyCard: React.FC<StickyCardProps> = ({
           fontStyle={card.title ? 'bold' : 'normal'}
           lineHeight={TITLE_LINE_HEIGHT}
           fill={card.title ? '#241d18' : '#8a7d6f'}
-          wrap="char"
+          wrap="word"
           ellipsis={true}
           listening={false}
         />
@@ -319,7 +319,7 @@ export const StickyCard: React.FC<StickyCardProps> = ({
             fontSize={BODY_FONT_SIZE}
             lineHeight={BODY_LINE_HEIGHT}
             fill="#5a4f42"
-            wrap="char"
+            wrap="word"
             ellipsis={true}
             listening={false}
           />

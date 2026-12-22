@@ -1,3 +1,4 @@
+import { track } from '../../services/analyticsService';
 import { useState } from 'react';
 import { useBoardStore } from '../../store/boardStore';
 import { getGlobalStageRef } from '../../utils/stageRef';
@@ -6,14 +7,18 @@ import {
   exportToPng,
   exportToSvg,
   exportToJson,
+  exportSynthesisMarkdown,
+  exportSynthesisPdf,
 } from '../../utils/exportPdf';
+import { buildSynthesisSummary } from '../../utils/synthesisSummary';
 import type { ExportFormat, ExportQuality, ExportOptions } from '../../utils/exportPdf';
-import { IconPdf, IconPng, IconSvgFormat, IconJson, IconExport, IconWarning } from '../Icons/Icons';
+import { IconPdf, IconPng, IconSvgFormat, IconJson, IconExport, IconWarning, IconText } from '../Icons/Icons';
 import './ExportModal.css';
 
 interface ExportModalProps {
   isOpen: boolean;
   onClose: () => void;
+  boardTitle?: string;
 }
 
 const FORMAT_OPTIONS: { id: ExportFormat; label: string; icon: React.ReactNode; desc: string }[] = [
@@ -21,6 +26,8 @@ const FORMAT_OPTIONS: { id: ExportFormat; label: string; icon: React.ReactNode; 
   { id: 'png', label: 'PNG', icon: <IconPng size={24} />, desc: 'High-quality raster image' },
   { id: 'svg', label: 'SVG', icon: <IconSvgFormat size={24} />, desc: 'Scalable vector format' },
   { id: 'json', label: 'JSON', icon: <IconJson size={24} />, desc: 'Raw data for re-importing' },
+  { id: 'summary-pdf', label: 'Summary PDF', icon: <IconPdf size={24} />, desc: 'Synthesis summary: themes, votes, quotes, problem statement' },
+  { id: 'summary-md', label: 'Summary MD', icon: <IconText size={24} />, desc: 'Synthesis summary as Markdown, for a report' },
 ];
 
 const QUALITY_OPTIONS: { id: ExportQuality; label: string; desc: string }[] = [
@@ -37,12 +44,12 @@ const BG_OPTIONS = [
   { id: 'transparent', label: 'Transparent', color: 'transparent' },
 ];
 
-export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => {
+export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose, boardTitle }) => {
   const { cards, shapes, connectors, clusters, textItems, voteDots, images } = useBoardStore();
 
   const [format, setFormat] = useState<ExportFormat>('pdf');
   const [quality, setQuality] = useState<ExportQuality>('high');
-  const [title, setTitle] = useState('VisioSpace Board');
+  const [title, setTitle] = useState(boardTitle || 'VisioSpace Board');
   const [includeTitle, setIncludeTitle] = useState(true);
   const [includeTimestamp, setIncludeTimestamp] = useState(true);
   const [bgColor, setBgColor] = useState('#b8804f');
@@ -68,7 +75,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => 
     };
 
     try {
-      if (format === 'json') {
+      if (format === 'summary-md' || format === 'summary-pdf') {
+        const summary = buildSynthesisSummary({ cards, shapes, connectors, clusters, textItems, voteDots, images });
+        if (format === 'summary-md') exportSynthesisMarkdown(summary, title);
+        else await exportSynthesisPdf(summary, title);
+        track('summary_exported');
+      } else if (format === 'json') {
         exportToJson(cards, shapes, connectors, clusters, options, textItems, voteDots, images);
       } else {
         const stage = getGlobalStageRef();
@@ -102,7 +114,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => 
     e.stopPropagation();
   };
 
-  const isImageFormat = format !== 'json';
+  const isImageFormat = format === 'pdf' || format === 'png' || format === 'svg';
 
   return (
     <div className="export-overlay" onClick={onClose} onKeyDown={handleKeyDown}>
@@ -116,7 +128,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => 
             <span className="export-header-icon"><IconExport size={24} /></span>
             <h2 className="export-title">Export Board</h2>
           </div>
-          <button className="export-close" onClick={onClose}>✕</button>
+          <button type="button" className="export-close" onClick={onClose} aria-label="Close">✕</button>
         </div>
 
         {/* Board info */}
@@ -262,7 +274,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ isOpen, onClose }) => 
               </>
             ) : (
               <>
-                Export as {format.toUpperCase()}
+                Export as {FORMAT_OPTIONS.find(opt => opt.id === format)?.label}
                 <kbd>⌘↵</kbd>
               </>
             )}

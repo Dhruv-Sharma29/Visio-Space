@@ -364,3 +364,20 @@
   border-color: rgba(var(--chrome-fg-rgb), 0.3);
   transform: scale(1.06);
 }
+
+.auth-privacy-link {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: rgba(var(--chrome-fg-rgb), 0.5);
+  cursor: pointer;
+  font-size: 11px;
+  text-decoration: underline;
+}
+
+.auth-privacy-link:hover {
+  color: var(--chrome-fg);
+}

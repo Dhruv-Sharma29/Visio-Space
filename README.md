@@ -1,104 +1,114 @@
 # VisioSpace
 
-VisioSpace is a powerful, infinite-canvas sensemaking and diagramming tool built with React, TypeScript, and Konva. It enables users to brainstorm, organize ideas with affinity mapping, create architecture diagrams, and visually connect thoughts on an infinite digital whiteboard.
+A free, open-source collaborative whiteboard for **student project teams turning user-interview notes into a problem statement**. Paste your notes, get one card per quote tagged with the interview it came from, group the quotes into themes, vote, and export a one-page synthesis summary for your report or viva.
 
-## Features
+It runs on an infinite canvas (cards, shapes, connectors, groups, vote dots, comments, version history), works offline in the browser, and syncs live between teammates when connected to Supabase.
 
-- **Infinite Canvas:** Limitless space to explore and organize your ideas.
-- **Rich Elements:**
-  - **Cards:** Sticky note-like cards for brain-dumping and grouping.
-  - **Shapes:** Basic geometric shapes for diagramming (rectangles, circles, etc.).
-  - **Connectors:** Draw lines between cards and shapes with customizable labels.
-  - **Clusters:** Visually group related items together.
-  - **Standalone text:** Place editable text directly on the canvas.
-  - **Voting dots:** Add colored prioritization dots and stacked vote counts.
-  - **Images:** Insert local images, resize/rotate them, duplicate them, and clip them to six selectable shapes.
-- **Advanced Tools:**
-  - **Minimap:** A radar overview of the entire canvas to help you navigate.
-  - **Sensemaking Templates:** Pre-built templates to kickstart your brainstorming sessions.
-  - **Export Options:** Export your board to PDF, PNG, SVG, or JSON, and import back from JSON.
-  - **Bulk Import:** Import CSV rows or Markdown bullets/headings as cards with a preview.
-  - **Movable Navigation:** Drag the toolbar to the left, right, top, or bottom edge; its position is remembered.
-- **Seamless Interactions:**
-  - Zoom and pan across the canvas effortlessly.
-  - Multi-select, group move, and bulk delete operations.
-  - Full Undo/Redo support.
-  - Sound effects for satisfying interactions (can be toggled).
+VisioSpace is a student project. It's free and non-commercial.
 
-## Tech Stack
+## The core flow
 
-- **Framework:** [React 19](https://react.dev/) with [Vite](https://vitejs.dev/)
-- **Language:** [TypeScript](https://www.typescriptlang.org/)
-- **Canvas Rendering:** [Konva](https://konvajs.org/) & [React-Konva](https://github.com/konvajs/react-konva)
-- **State Management:** [Zustand](https://github.com/pmndrs/zustand)
-- **Exports:** [jsPDF](https://github.com/parallax/jsPDF)
-- **Linting:** [Oxlint](https://oxc.rs/docs/guide/usage/linter.html)
+1. **Start**: on first open, try the sample board (fictional notes from 3 interviews), or create a board from the **Interview synthesis** template.
+2. **Import notes**: Import → *Interview notes*. Paste one quote per line or per paragraph and set the interview label ("Interview 1"); each quote becomes a card tagged with it. An **anonymise** step replaces interviewees' names with codes before anything is saved.
+3. **Cluster**: drag quotes into groups and name each group as a theme.
+4. **Vote**: everyone places vote dots on the themes that matter most.
+5. **Decide**: write the problem statement (`<user> needs <need> because <insight>`).
+6. **Export**: Export → *Summary PDF* or *Summary MD*: themes ranked by votes, each with its supporting quotes and sources, plus the problem statement.
 
-## Keyboard Shortcuts
+## How sync works
 
-Speed up your workflow with these handy shortcuts:
+Real-time sync was rebuilt in this version. The old design broadcast the **entire board** on every change and each receiver replaced its board with it (last write wins for the whole board), over a public realtime channel.
 
-| Shortcut | Action |
-| --- | --- |
-| `V` | Select Tool |
-| `N` | Card Tool |
-| `T` | Standalone text tool |
-| `D` | Voting dot tool |
-| `S` | Shape Tool |
-| `C` | Connector Tool |
-| `G` | Cluster / Group Tool |
-| `H` or `Space` | Hand / Pan Tool |
-| `Cmd/Ctrl + Z` | Undo |
-| `Cmd/Ctrl + Shift + Z` | Redo |
-| `Cmd/Ctrl + Y` | Redo |
-| `Cmd/Ctrl + E` | Export Board |
-| `F` | Zoom to Fit |
-| `+` / `-` | Zoom In / Out |
-| `Delete` / `Backspace` | Delete Selected Item(s) |
-| `Esc` | Cancel Current Action / Deselect |
+```
+Before:  edit → broadcast ENTIRE board (150 ms leading-edge throttle, public channel)
+                → save ENTIRE board JSON
+         remote board → replace local board → re-broadcast (echo)
 
-## Getting Started
+After:   edit → Y.Doc (one Y.Map per element type, one Y.Map of fields per element)
+              ├→ Yjs delta → private channel board-sync:<id>   (readers receive, editors send)
+              └→ append to board_updates                       (editors only, RLS)
+         remote delta → Y.applyUpdate → store mirrors the doc
+         open board → snapshot + later updates; reconnect → ask peers for anything missed
+```
 
-### Prerequisites
+- Edits to different cards, or to different fields of one card (one person moves it while another retitles it), all survive. Two edits to the same field converge to one value on every client.
+- **Undo is per user**: it reverts only your own changes, never a teammate's.
+- A board stays read-only until its document has loaded, and failed saves are retried instead of dropped.
+- Code: [`src/sync/boardSync.ts`](src/sync/boardSync.ts) (engine), [`src/sync/boardPersistence.ts`](src/sync/boardPersistence.ts) (storage), [`src/services/realtimeService.ts`](src/services/realtimeService.ts) (transport).
 
-Make sure you have [Node.js](https://nodejs.org/) installed on your machine.
+### Results
 
-### Installation
+Measured with a headless harness that runs the real sync code (and a faithful re-implementation of the old one) with 4 simulated clients, random concurrent edits and 20–120 ms latency. Seed 42; rerun with `npm run bench:sync`. Full method and caveats: [docs/sync-results.md](docs/sync-results.md).
 
-1. Clone the repository and navigate to the project directory:
-   ```bash
-   cd Visio-Space
-   ```
+| Board size | Lost edits: old | Lost edits: new | Data per edit: old | Data per edit: new | Idle messages (2 s): old → new |
+|---|---:|---:|---:|---:|---:|
+| 100 cards | 69.3% | 0% | 45.1 KB | 312 B | 0 → 0 |
+| 1,000 cards | 61.3% | 0% | 471.8 KB | 321 B | 0 → 0 |
+| 5,000 cards | 58.5% | 0% | 2.38 MB | 331 B | 23 → 0 |
 
-2. Install the dependencies:
-   ```bash
-   npm install
-   ```
+With 5% message loss, the new sync still converges on every client; about 2% of edits end with the other of two concurrent writes winning (see the results doc). These numbers come from a simulated network, not real browsers. Real latency on a deployment has not been measured yet.
 
-3. Start the development server:
-   ```bash
-   npm run dev
-   ```
+## Security
 
-4. Open your browser and visit `http://localhost:5173` to start creating!
+Permissions are enforced by the database, not the client:
 
-For cloud persistence, configure the Supabase project and follow
-[the database setup instructions](supabase/README.md). An empty project needs
-`supabase/bootstrap.sql` before individual RLS updates can run.
+- **Tables**: row-level security on boards, members, comments, versions, activity, notifications and the sync log.
+- **Realtime channels**: board channels are private. Policies on `realtime.messages` let board readers listen, and only editors send document updates. Strangers, removed collaborators and anonymous visitors to private boards see nothing.
+- **Notifications** can only be sent by someone who can read the board, to someone who belongs to it.
+- All of this is tested against a local PostgreSQL (PGlite) that recreates Supabase's auth roles: [`supabase/tests/bootstrap.test.mjs`](supabase/tests/bootstrap.test.mjs). Run `npm test`.
+
+Setup steps, including turning off Realtime public access, are in [supabase/README.md](supabase/README.md).
+
+## Privacy and your data
+
+- **Settings → Account & Security → Your Data**: *Download my data* exports your profile, boards and comments as JSON; *Delete my account* removes your boards, comments, memberships and login. Boards other people created stay.
+- Usage analytics record only the kind of action, the board and the account (for example "board created", "summary exported"), never board content. Maintainers read pilot metrics with `public.pilot_metrics()` in the SQL editor; clients can't read events.
+- Crash reports and the in-app **Feedback** form are stored for signed-in users only.
+- Interview notes often contain personal details of the people interviewed: use the anonymise step on import.
+- A plain-language privacy note is linked from Settings, the sign-in screen and the feedback form.
+
+## Getting started
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. Without Supabase settings the app runs locally in your browser (boards in localStorage, live sync between your own tabs).
+
+For accounts, sharing and live collaboration, create a Supabase project, run [`supabase/bootstrap.sql`](supabase/bootstrap.sql) in its SQL editor, and add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to `.env`. See [supabase/README.md](supabase/README.md).
 
 ## Scripts
 
-- `npm run dev`: Starts the development server.
-- `npm run build`: Type-checks and builds the app for production.
-- `npm run lint`: Runs Oxlint to check for code quality.
-- `npm test`: Runs import, layout, and board-backup regression tests.
-- `npm run release:check`: Runs lint, tests, and the production build in one command.
-- `npm run preview`: Previews the production build locally.
+- `npm run dev`: development server
+- `npm test`: unit, sync and database-policy tests
+- `npm run bench:sync`: sync harness; writes `docs/sync-results.md`
+- `npm run lint`: Oxlint
+- `npm run build`: type-check and production build
+- `npm run release:check`: lint, tests and build
 
-## Release status
+## Keyboard shortcuts
 
-VisioSpace v1.0.0 includes the core canvas, cards, shapes, connectors, groups, standalone text, voting dots, templates, import/export, minimap, undo/redo, responsive dockable navigation, and release regression checks. Real-time multiplayer collaboration, live cursor presence, follow/spotlight mode, threaded comments, and richer text formatting remain planned for v2.
+| Shortcut | Action |
+| --- | --- |
+| `V` / `N` / `T` / `D` | Select / card / text / vote dot |
+| `S` / `C` / `G` | Shape / connector / group |
+| `H` or `Space` | Pan |
+| `M` | Comment |
+| `Cmd/Ctrl + F` | Search |
+| `Cmd/Ctrl + Z` / `Cmd/Ctrl + Shift + Z` | Undo / redo (your own changes) |
+| `Cmd/Ctrl + E` | Export |
+| `F` | Zoom to fit |
+| `Delete` | Delete selection |
+
+## Tech stack
+
+React 19, TypeScript, Vite, Konva, Zustand, Yjs, Supabase (Postgres, Auth, Realtime), jsPDF, Oxlint, PGlite for database tests.
+
+## Contributors
+
+Built by Dhruv Sharma with Akhil-00001, HIMU_BUTOLA, Jatin Kukkar and NewUsername (by commit author name; see the git history for who built what).
 
 ## License
 
-This project is licensed under the terms of the LICENSE file included in the repository.
+See [LICENSE](LICENSE).

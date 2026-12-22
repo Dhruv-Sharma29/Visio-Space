@@ -1,6 +1,7 @@
 import type { StateCreator } from 'zustand';
 import type { BoardStore } from './boardStoreTypes';
 import { snapshot, MAX_HISTORY } from './boardStoreHelpers';
+import { undoDelegate } from '../sync/undoDelegate';
 
 type Actions = Pick<BoardStore, 'pushHistory' | 'undo' | 'redo'>;
 
@@ -16,6 +17,11 @@ export const createHistoryActions: StateCreator<BoardStore, [], [], Actions> = (
   },
 
   undo: () => {
+    if (undoDelegate.undo) {
+      set({ selectedIds: [], editingCardId: null, editingShapeId: null, editingClusterId: null, confirmDeleteCluster: null });
+      undoDelegate.undo();
+      return;
+    }
     const { history, historyIndex } = get();
     if (historyIndex < 0) return;
     const entry = history[historyIndex];
@@ -37,6 +43,11 @@ export const createHistoryActions: StateCreator<BoardStore, [], [], Actions> = (
   },
 
   redo: () => {
+    if (undoDelegate.redo) {
+      set({ selectedIds: [], editingCardId: null, editingShapeId: null, editingClusterId: null, confirmDeleteCluster: null });
+      undoDelegate.redo();
+      return;
+    }
     const { history, historyIndex } = get();
     if (historyIndex >= history.length - 1) return;
     const entry = history[historyIndex + 1];

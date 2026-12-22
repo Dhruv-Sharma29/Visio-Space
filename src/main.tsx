@@ -1,11 +1,16 @@
-import { StrictMode, useEffect, useState } from 'react';
+import { StrictMode, Suspense, lazy, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/global.css';
-import App from './App';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { AuthScreen } from './auth/AuthScreen';
 import { Dashboard } from './components/Dashboard/Dashboard';
 import { ProfileOnboardingScreen } from './auth/ProfileOnboardingScreen';
+import { installErrorReporting } from './services/errorReporting';
+
+installErrorReporting();
+
+// The board screen (canvas, sync engine) loads only when a board is opened.
+const App = lazy(() => import('./App'));
 
 function Root() {
   const { loading, user, needsProfileOnboarding, profileLoading } = useAuth();
@@ -53,13 +58,15 @@ function Root() {
     if (activeBoardId) {
       return (
         <>
-          <App
-            boardId={activeBoardId}
-            onBackToDashboard={() => {
-              setActiveBoardId(null);
-              window.location.hash = '';
-            }}
-          />
+          <Suspense fallback={<div className="auth-loading">Opening board…</div>}>
+            <App
+              boardId={activeBoardId}
+              onBackToDashboard={() => {
+                setActiveBoardId(null);
+                window.location.hash = '';
+              }}
+            />
+          </Suspense>
           {authModalOpen && (
             <AuthScreen isModal onClose={() => setAuthModalOpen(false)} />
           )}

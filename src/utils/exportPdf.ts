@@ -1,8 +1,9 @@
 import type Konva from 'konva';
 import type { Card, Shape, Cluster, TextItem, VoteDot, ImageItem } from '../types/board';
+import { toMarkdown, type SynthesisSummary } from './synthesisSummary';
 
 // ─── Types ──────────────────────────────────────────────────────────
-export type ExportFormat = 'pdf' | 'png' | 'svg' | 'json';
+export type ExportFormat = 'pdf' | 'png' | 'svg' | 'json' | 'summary-md' | 'summary-pdf';
 export type ExportQuality = 'standard' | 'high' | 'ultra';
 
 export interface ExportOptions {
@@ -289,4 +290,70 @@ export function exportToJson(
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+// ─── Synthesis summary (Markdown / PDF) ─────────────────────────────
+const fileStem = (title: string) =>
+  `${(title || 'visiospace-board').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-summary-${new Date().toISOString().slice(0, 10)}`;
+
+export function exportSynthesisMarkdown(summary: SynthesisSummary, title: string): void {
+  const blob = new Blob([toMarkdown(summary, title)], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${fileStem(title)}.md`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/** A4 text layout of the summary; jsPDF is only fetched when this runs. */
+export async function exportSynthesisPdf(summary: SynthesisSummary, title: string): Promise<void> {
+  const { jsPDF } = await import('jspdf');
+  const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
+  const margin = 48;
+  const width = pdf.internal.pageSize.getWidth() - margin * 2;
+  const bottom = pdf.internal.pageSize.getHeight() - margin;
+  let y = margin;
+
+  const write = (text: string, size: number, style: 'normal' | 'bold' | 'italic' = 'normal', indent = 0, after = 4) => {
+    pdf.setFont('helvetica', style);
+    pdf.setFontSize(size);
+    // ponytail: built-in Helvetica only covers Latin-1-ish glyphs; embed a Unicode font if non-Latin notes matter.
+    const safe = text.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[—–]/g, '-').replace(/→/g, '->');
+    const lines: string[] = pdf.splitTextToSize(safe, width - indent);
+    const lineH = size * 1.3;
+    for (const line of lines) {
+      if (y + lineH > bottom) {
+        pdf.addPage();
+        y = margin;
+      }
+      pdf.text(line, margin + indent, y + size);
+      y += lineH;
+    }
+    y += after;
+  };
+
+  const n = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+  write(title || 'Interview synthesis', 20, 'bold', 0, 2);
+  pdf.setTextColor('#666666');
+  write(`${n(summary.totalQuotes, 'quote')} from ${summary.sources.join(', ') || 'no tagged interviews'} · ${n(summary.totalVotes, 'vote')} · ${new Date().toLocaleDateString()}`, 9, 'normal', 0, 14);
+  pdf.setTextColor('#000000');
+
+  write('Problem statement', 13, 'bold');
+  write(summary.problemStatement ?? 'Not written yet.', 11, summary.problemStatement ? 'normal' : 'italic', 0, 14);
+
+  write('Themes (by votes)', 13, 'bold');
+  if (!summary.themes.length) write('No themes yet.', 10, 'italic');
+  summary.themes.forEach((theme, i) => {
+    write(`${i + 1}. ${theme.name} (${n(theme.votes, 'vote')})`, 11, 'bold', 0, 2);
+    theme.quotes.forEach(q => write(`"${q.text}"${q.source ? ` (${q.source})` : ''}`, 9.5, 'normal', 14, 2));
+    y += 8;
+  });
+  if (summary.unclusteredQuotes.length) {
+    write(`${n(summary.unclusteredQuotes.length, 'quote')} not grouped into a theme.`, 9, 'italic');
+  }
+
+  pdf.save(`${fileStem(title)}.pdf`);
 }

@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import type { BoardState, Viewport } from '../types/board';
+import type { Viewport } from '../types/board';
+import type { SyncMessage } from '../sync/boardSync';
 
 export interface PresenceUser {
   userId: string;
@@ -10,12 +11,6 @@ export interface PresenceUser {
   cursor?: { x: number; y: number } | null;
   viewport?: Viewport | null;
   lastActive: number;
-}
-
-export interface BoardSyncMessage {
-  senderId: string;
-  state: BoardState;
-  timestamp: number;
 }
 
 export interface CursorUpdateMessage {
@@ -30,25 +25,32 @@ import { getCollaboratorColor } from '../utils/realtimeColor';
 
 type PresenceListener = (users: PresenceUser[]) => void;
 type CursorListener = (cursor: CursorUpdateMessage) => void;
-type BoardUpdateListener = (update: BoardSyncMessage) => void;
+type SyncListener = (message: SyncMessage) => void;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export type CommentUpdateListener = () => void;
 
 class RealtimeService {
   private currentBoardId: string | null = null;
   private currentUser: PresenceUser | null = null;
+  // board:<id> carries presence, cursors, comment pings and sync requests (any reader);
+  // board-sync:<id> carries document updates (editors only). Both are private:
+  // the database decides who may join and send (see the realtime migration).
   private supabaseChannel: ReturnType<NonNullable<typeof supabase>['channel']> | null = null;
+  private syncChannel: ReturnType<NonNullable<typeof supabase>['channel']> | null = null;
+  private channelsReady = 0;
+  private pendingRequest: SyncMessage | null = null;
   private broadcastChannel: BroadcastChannel | null = null;
 
   private presenceListeners = new Set<PresenceListener>();
   private cursorListeners = new Set<CursorListener>();
-  private boardUpdateListeners = new Set<BoardUpdateListener>();
+  private syncListeners = new Set<SyncListener>();
+  private reconnectListeners = new Set<() => void>();
   private commentListeners = new Set<CommentUpdateListener>();
 
   private activePresences = new Map<string, PresenceUser>();
   private lastCursorBroadcast = 0;
   private cursorThrottleMs = 35; // ~30 fps cursor broadcast
-  private lastBoardSyncBroadcast = 0;
-  private boardSyncThrottleMs = 150;
 
   public joinBoard(boardId: string, user: Omit<PresenceUser, 'color' | 'lastActive'>): void {
     if (this.currentBoardId === boardId && this.currentUser?.userId === user.userId) {
@@ -81,56 +83,83 @@ class RealtimeService {
       // BroadcastChannel not available
     }
 
-    // 2. Setup Supabase Realtime Channel if configured
-    if (supabase && isSupabaseConfigured) {
-      try {
-        const channelName = `board:${boardId}`;
-        this.supabaseChannel = supabase.channel(channelName, {
-          config: {
-            presence: { key: this.currentUser.userId },
-            broadcast: { self: false },
-          },
-        });
+    // 2. Setup Supabase Realtime channels (cloud boards only; local boards have no UUID)
+    if (supabase && isSupabaseConfigured && UUID.test(boardId)) {
+      void this.joinSupabase(boardId);
+    }
+  }
 
-        this.supabaseChannel
-          .on('presence', { event: 'sync' }, () => {
-            if (!this.supabaseChannel) return;
-            const state = this.supabaseChannel.presenceState();
-            this.handleSupabasePresenceSync(state);
-          })
-          .on('presence', { event: 'join' }, ({ newPresences }) => {
-            for (const p of newPresences as unknown as PresenceUser[]) {
-              if (p.userId && p.userId !== this.currentUser?.userId) {
-                this.activePresences.set(p.userId, p);
-              }
+  private async joinSupabase(boardId: string): Promise<void> {
+    if (!supabase) return;
+    try {
+      // Private channels are authorised with the signed-in user's JWT.
+      await supabase.realtime.setAuth();
+      if (this.currentBoardId !== boardId || !this.currentUser) return;
+      const ready = (status: string) => {
+        if (status !== 'SUBSCRIBED') return;
+        this.channelsReady++;
+        if (this.channelsReady >= 2 && this.pendingRequest) this.sendSync(this.pendingRequest);
+        // A channel subscribing again after the first two means the socket
+        // dropped and came back; broadcasts sent meanwhile are not redelivered.
+        if (this.channelsReady > 2) this.reconnectListeners.forEach(fn => fn());
+      };
+
+      this.syncChannel = supabase.channel(`board-sync:${boardId}`, {
+        config: { private: true, broadcast: { self: false } },
+      });
+      this.syncChannel
+        .on('broadcast', { event: 'yjs' }, ({ payload }) => {
+          this.notifySyncListeners(payload as SyncMessage);
+        })
+        .subscribe(ready);
+
+      this.supabaseChannel = supabase.channel(`board:${boardId}`, {
+        config: {
+          private: true,
+          presence: { key: this.currentUser.userId },
+          broadcast: { self: false },
+        },
+      });
+
+      this.supabaseChannel
+        .on('presence', { event: 'sync' }, () => {
+          if (!this.supabaseChannel) return;
+          const state = this.supabaseChannel.presenceState();
+          this.handleSupabasePresenceSync(state);
+        })
+        .on('presence', { event: 'join' }, ({ newPresences }) => {
+          for (const p of newPresences as unknown as PresenceUser[]) {
+            if (p.userId && p.userId !== this.currentUser?.userId) {
+              this.activePresences.set(p.userId, p);
             }
-            this.notifyPresenceListeners();
-          })
-          .on('presence', { event: 'leave' }, ({ leftPresences }) => {
-            for (const p of leftPresences as unknown as PresenceUser[]) {
-              if (p.userId) {
-                this.activePresences.delete(p.userId);
-              }
+          }
+          this.notifyPresenceListeners();
+        })
+        .on('presence', { event: 'leave' }, ({ leftPresences }) => {
+          for (const p of leftPresences as unknown as PresenceUser[]) {
+            if (p.userId) {
+              this.activePresences.delete(p.userId);
             }
-            this.notifyPresenceListeners();
-          })
-          .on('broadcast', { event: 'cursor_move' }, ({ payload }) => {
-            this.handleRemoteCursor(payload as CursorUpdateMessage);
-          })
-          .on('broadcast', { event: 'board_sync' }, ({ payload }) => {
-            this.handleRemoteBoardUpdate(payload as BoardSyncMessage);
-          })
-          .on('broadcast', { event: 'comment_update' }, () => {
-            this.notifyCommentListeners();
-          })
-          .subscribe(async (status) => {
-            if (status === 'SUBSCRIBED' && this.supabaseChannel && this.currentUser) {
-              await this.supabaseChannel.track(this.currentUser);
-            }
-          });
-      } catch (err) {
-        console.warn('[RealtimeService] Supabase Realtime subscription error:', err);
-      }
+          }
+          this.notifyPresenceListeners();
+        })
+        .on('broadcast', { event: 'cursor_move' }, ({ payload }) => {
+          this.handleRemoteCursor(payload as CursorUpdateMessage);
+        })
+        .on('broadcast', { event: 'sync_request' }, ({ payload }) => {
+          this.notifySyncListeners(payload as SyncMessage);
+        })
+        .on('broadcast', { event: 'comment_update' }, () => {
+          this.notifyCommentListeners();
+        })
+        .subscribe(async (status) => {
+          ready(status);
+          if (status === 'SUBSCRIBED' && this.supabaseChannel && this.currentUser) {
+            await this.supabaseChannel.track(this.currentUser);
+          }
+        });
+    } catch (err) {
+      console.warn('[RealtimeService] Supabase Realtime subscription error:', err);
     }
   }
 
@@ -150,12 +179,15 @@ class RealtimeService {
       this.broadcastChannel = null;
     }
 
-    if (this.supabaseChannel) {
+    for (const channel of [this.supabaseChannel, this.syncChannel]) {
       try {
-        this.supabaseChannel.unsubscribe();
+        channel?.unsubscribe();
       } catch {}
-      this.supabaseChannel = null;
     }
+    this.supabaseChannel = null;
+    this.syncChannel = null;
+    this.channelsReady = 0;
+    this.pendingRequest = null;
 
     this.currentBoardId = null;
     this.currentUser = null;
@@ -195,34 +227,19 @@ class RealtimeService {
     }
   }
 
-  public broadcastBoardUpdate(state: BoardState): void {
-    if (!this.currentBoardId || !this.currentUser) return;
+  /** Document sync: updates go to editors-only board-sync, requests to the board channel. */
+  public sendSync(message: SyncMessage): void {
+    if (!this.currentBoardId) return;
+    this.postToBroadcastChannel({ type: 'sync', message });
 
-    const now = Date.now();
-    if (now - this.lastBoardSyncBroadcast < this.boardSyncThrottleMs) {
-      return;
-    }
-    this.lastBoardSyncBroadcast = now;
-
-    const message: BoardSyncMessage = {
-      senderId: this.currentUser.userId,
-      state,
-      timestamp: now,
-    };
-
-    // Send via BroadcastChannel
-    this.postToBroadcastChannel({
-      type: 'board_sync',
-      message,
-    });
-
-    // Send via Supabase Realtime
-    if (this.supabaseChannel) {
-      this.supabaseChannel.send({
-        type: 'broadcast',
-        event: 'board_sync',
-        payload: message,
-      }).catch(() => {});
+    if (message.kind === 'request') {
+      // Replies arrive on board-sync, so wait until both channels are joined.
+      this.pendingRequest = message;
+      if (this.channelsReady < 2) return;
+      this.pendingRequest = null;
+      this.supabaseChannel?.send({ type: 'broadcast', event: 'sync_request', payload: message }).catch(() => {});
+    } else {
+      this.syncChannel?.send({ type: 'broadcast', event: 'yjs', payload: message }).catch(() => {});
     }
   }
 
@@ -243,11 +260,23 @@ class RealtimeService {
     };
   }
 
-  public onBoardUpdate(listener: BoardUpdateListener): () => void {
-    this.boardUpdateListeners.add(listener);
+  public onReconnect(listener: () => void): () => void {
+    this.reconnectListeners.add(listener);
     return () => {
-      this.boardUpdateListeners.delete(listener);
+      this.reconnectListeners.delete(listener);
     };
+  }
+
+  public onSync(listener: SyncListener): () => void {
+    this.syncListeners.add(listener);
+    return () => {
+      this.syncListeners.delete(listener);
+    };
+  }
+
+  private notifySyncListeners(message: SyncMessage): void {
+    if (!message || (message.kind !== 'update' && message.kind !== 'request')) return;
+    this.syncListeners.forEach((fn) => fn(message));
   }
 
   public broadcastCommentUpdate(): void {
@@ -304,11 +333,6 @@ class RealtimeService {
     }
 
     this.cursorListeners.forEach((fn) => fn(message));
-  }
-
-  private handleRemoteBoardUpdate(message: BoardSyncMessage): void {
-    if (message.senderId === this.currentUser?.userId) return;
-    this.boardUpdateListeners.forEach((fn) => fn(message));
   }
 
   private handleSupabasePresenceSync(state: Record<string, unknown[]>): void {
@@ -369,9 +393,8 @@ class RealtimeService {
         if (msg) this.handleRemoteCursor(msg);
         break;
       }
-      case 'board_sync': {
-        const msg = data.message as BoardSyncMessage;
-        if (msg) this.handleRemoteBoardUpdate(msg);
+      case 'sync': {
+        this.notifySyncListeners(data.message as SyncMessage);
         break;
       }
       case 'comment_update': {

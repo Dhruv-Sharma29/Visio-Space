@@ -1,6 +1,8 @@
 import type { BoardTemplate } from '../types/board';
+import { INTERVIEW_SYNTHESIS_TEMPLATE } from './interviewSynthesis';
 
 export const BOARD_TEMPLATES: BoardTemplate[] = [
+  INTERVIEW_SYNTHESIS_TEMPLATE,
   {
     id: 'sensemaking-evidence',
     name: 'Investigative Sensemaking Web',

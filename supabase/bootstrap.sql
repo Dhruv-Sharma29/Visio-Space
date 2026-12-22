@@ -1222,5 +1222,336 @@ create policy "Author or board owner can update comments"
     and exists (select 1 from public.boards b where b.id = comments.board_id)
   );
 
+-- Included source: supabase/migrations/20261222_realtime_authorization_and_sync.sql
+-- VisioSpace: private realtime channels, CRDT sync storage, notification limits.
+--
+-- 1. Realtime channels were public, so anyone signed in who knew a board ID could
+--    read every edit and broadcast forged board state. Channels are now private
+--    and authorised by these policies on realtime.messages:
+--      board:<id>       presence, cursors, comment pings, sync requests: board readers
+--      board-sync:<id>  Yjs document updates: readers receive, editors send
+--    Also turn off "Allow public access" in the dashboard's Realtime settings.
+-- 2. board_updates is an append-only log of Yjs updates. boards.ydoc holds a
+--    compacted snapshot that includes every update with id <= boards.ydoc_seq.
+-- 3. Notifications could be sent by anyone to anyone. Now the sender must be able
+--    to read the board and the recipient must belong to it.
+
+-- ─── Access helpers ────────────────────────────────────────────────
+-- Same rule as the boards SELECT policy.
+create or replace function public.can_read_board(target_board_id uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.boards b
+    where b.id = target_board_id
+      and (b.created_by = auth.uid()
+        or public.is_workspace_member(b.workspace_id)
+        or public.is_board_member(b.id)
+        or b.public_access in ('viewer', 'editor'))
+  );
+$$;
+
+-- Same rule as the boards UPDATE policy.
+create or replace function public.can_edit_board(target_board_id uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce(public.get_board_role(target_board_id) in ('owner', 'editor'), false);
+$$;
+
+grant execute on function public.can_read_board(uuid) to authenticated, anon;
+grant execute on function public.can_edit_board(uuid) to authenticated, anon;
+
+-- 'board:<uuid>' or 'board-sync:<uuid>' -> uuid; anything else -> null (denied).
+create or replace function public.realtime_board_id(topic text)
+returns uuid language sql immutable set search_path = public as $$
+  select case
+    when topic ~* '^board(-sync)?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+    then substring(topic from '[0-9a-fA-F-]{36}$')::uuid
+  end;
+$$;
+
+grant execute on function public.realtime_board_id(text) to authenticated, anon;
+
+-- ─── Realtime authorization ────────────────────────────────────────
+drop policy if exists "Board readers receive board channels" on realtime.messages;
+create policy "Board readers receive board channels" on realtime.messages
+  for select to authenticated, anon
+  using (public.can_read_board(public.realtime_board_id(realtime.topic())));
+
+drop policy if exists "Board readers send on the board channel" on realtime.messages;
+create policy "Board readers send on the board channel" on realtime.messages
+  for insert to authenticated, anon
+  with check (
+    realtime.topic() like 'board:%'
+    and public.can_read_board(public.realtime_board_id(realtime.topic()))
+  );
+
+drop policy if exists "Board editors send document updates" on realtime.messages;
+create policy "Board editors send document updates" on realtime.messages
+  for insert to authenticated
+  with check (
+    realtime.topic() like 'board-sync:%'
+    and public.can_edit_board(public.realtime_board_id(realtime.topic()))
+  );
+
+-- ─── Yjs document storage ──────────────────────────────────────────
+alter table public.boards add column if not exists ydoc text;
+alter table public.boards add column if not exists ydoc_seq bigint not null default 0;
+
+create table if not exists public.board_updates (
+  id bigint generated always as identity primary key,
+  board_id uuid not null references public.boards(id) on delete cascade,
+  -- base64 Yjs update. Kept when the author's account is deleted: other
+  -- collaborators' documents depend on it.
+  "update" text not null check (length("update") <= 4000000),
+  created_by uuid default auth.uid() references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists board_updates_board_id_idx on public.board_updates(board_id, id);
+
+alter table public.board_updates enable row level security;
+
+drop policy if exists "Board readers read document updates" on public.board_updates;
+create policy "Board readers read document updates" on public.board_updates
+  for select to authenticated, anon
+  using (public.can_read_board(board_id));
+
+drop policy if exists "Board editors append document updates" on public.board_updates;
+create policy "Board editors append document updates" on public.board_updates
+  for insert to authenticated
+  with check (created_by = auth.uid() and public.can_edit_board(board_id));
+
+-- No UPDATE or DELETE policies: the log is append-only for clients.
+-- Pruning goes through this function, and only removes rows already
+-- folded into the board's snapshot.
+create or replace function public.prune_board_updates(target_board_id uuid)
+returns integer language plpgsql security definer set search_path = public as $$
+declare
+  removed integer;
+begin
+  if not public.can_edit_board(target_board_id) then
+    raise exception 'Unauthorized to compact this board' using errcode = '42501';
+  end if;
+  delete from public.board_updates u
+  using public.boards b
+  where b.id = target_board_id and u.board_id = b.id and u.id <= b.ydoc_seq;
+  get diagnostics removed = row_count;
+  return removed;
+end;
+$$;
+
+grant execute on function public.prune_board_updates(uuid) to authenticated;
+
+-- A snapshot may only move forward, so a slow client cannot replace a newer
+-- snapshot and orphan updates that were already pruned.
+create or replace function public.guard_board_snapshot()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.ydoc_seq < old.ydoc_seq then
+    raise exception 'Board snapshot is older than the stored one' using errcode = '40001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists guard_board_snapshot on public.boards;
+create trigger guard_board_snapshot
+  before update of ydoc, ydoc_seq on public.boards
+  for each row execute function public.guard_board_snapshot();
+
+-- ─── Notifications ─────────────────────────────────────────────────
+-- The recipient must belong to the board: its creator, a member, someone in its
+-- workspace, or someone who has commented on it (link users replied to).
+create or replace function public.user_belongs_to_board(target_board_id uuid, target_user_id uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.boards b
+    where b.id = target_board_id
+      and (b.created_by = target_user_id
+        or exists (select 1 from public.board_members bm
+          where bm.board_id = b.id and bm.user_id = target_user_id)
+        or exists (select 1 from public.workspace_members wm
+          where wm.workspace_id = b.workspace_id and wm.user_id = target_user_id)
+        or exists (select 1 from public.comments c
+          where c.board_id = b.id and c.author_id = target_user_id))
+  );
+$$;
+
+grant execute on function public.user_belongs_to_board(uuid, uuid) to authenticated;
+
+drop policy if exists "Authenticated users can insert notifications" on public.notifications;
+drop policy if exists "Users can insert their own notifications" on public.notifications;
+drop policy if exists "Board readers notify board members" on public.notifications;
+create policy "Board readers notify board members" on public.notifications
+  for insert to authenticated
+  with check (
+    public.can_read_board(board_id)
+    and public.user_belongs_to_board(board_id, user_id)
+  );
+
+-- Included source: supabase/migrations/20261223_privacy_analytics_feedback.sql
+-- VisioSpace: pre-launch trust work.
+--
+-- 1. events: privacy-first product analytics. Type, board ID, user ID and time
+--    only, never board content. Clients may insert their own rows and read none.
+-- 2. feedback: the in-app feedback button. Insert-only for clients.
+-- 3. client_errors: minimal error monitoring. Insert-only for signed-in clients.
+-- 4. delete_my_account(): removes the caller's boards, comments, memberships,
+--    notifications, analytics, feedback, profile and auth user.
+-- 5. pilot_metrics(): activation, completion and retention for the pilot.
+--    Maintainers only: run it in the SQL Editor.
+
+-- ─── Analytics events ──────────────────────────────────────────────
+create table if not exists public.events (
+  id bigserial primary key,
+  type text not null check (type in ('board_created', 'collaborator_joined', 'notes_imported',
+    'cluster_created', 'vote_cast', 'summary_exported', 'feedback_sent')),
+  -- No foreign key: pilot metrics survive a board's deletion.
+  board_id uuid,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists events_board_id_idx on public.events(board_id, created_at);
+
+alter table public.events enable row level security;
+
+drop policy if exists "Users record their own events" on public.events;
+create policy "Users record their own events" on public.events
+  for insert to authenticated
+  with check (user_id = auth.uid() and (board_id is null or public.can_read_board(board_id)));
+
+-- ─── Feedback ──────────────────────────────────────────────────────
+create table if not exists public.feedback (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  board_id uuid references public.boards(id) on delete set null,
+  message text not null check (char_length(btrim(message)) between 1 and 2000),
+  created_at timestamptz not null default now()
+);
+
+alter table public.feedback enable row level security;
+
+drop policy if exists "Users send their own feedback" on public.feedback;
+create policy "Users send their own feedback" on public.feedback
+  for insert to authenticated
+  with check (user_id = auth.uid() and (board_id is null or public.can_read_board(board_id)));
+
+-- ─── Client errors ─────────────────────────────────────────────────
+create table if not exists public.client_errors (
+  id bigserial primary key,
+  user_id uuid default auth.uid() references auth.users(id) on delete set null,
+  message text not null check (char_length(message) <= 2000),
+  stack text check (char_length(stack) <= 2000),
+  path text check (char_length(path) <= 300),
+  user_agent text check (char_length(user_agent) <= 300),
+  created_at timestamptz not null default now()
+);
+
+alter table public.client_errors enable row level security;
+
+-- Signed-in users only, so the table isn't an anonymous spam endpoint.
+drop policy if exists "Users report their own errors" on public.client_errors;
+create policy "Users report their own errors" on public.client_errors
+  for insert to authenticated
+  with check (user_id = auth.uid());
+
+-- ─── Account deletion ──────────────────────────────────────────────
+-- The owner/workspace guard applies to client requests only. SQL Editor,
+-- service role and SECURITY DEFINER functions (account deletion moves boards
+-- between workspaces) run as a different role and are trusted.
+create or replace function public.guard_board_update()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if auth.uid() is null or current_user not in ('authenticated', 'anon') then
+    return new;
+  end if;
+  if new.created_by is distinct from old.created_by
+    or new.workspace_id is distinct from old.workspace_id then
+    raise exception 'A board''s owner and workspace cannot be changed' using errcode = '42501';
+  end if;
+  if (new.public_access is distinct from old.public_access
+    or new.share_token is distinct from old.share_token)
+    and not public.can_manage_board(old.id) then
+    raise exception 'Only board members can change sharing settings' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+
+create or replace function public.delete_my_account()
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then
+    raise exception 'Not signed in' using errcode = '42501';
+  end if;
+
+  -- Other people's boards in my workspaces would cascade with them, so move
+  -- each to its creator's oldest workspace.
+  -- ponytail: a creator with no workspace of their own loses that board; give
+  -- them a new workspace here if that ever happens.
+  update public.boards b set workspace_id = (
+      select w.id from public.workspaces w
+      where w.created_by = b.created_by
+      order by w.created_at, w.id limit 1)
+  where b.workspace_id in (select w.id from public.workspaces w where w.created_by = me)
+    and b.created_by <> me
+    and exists (select 1 from public.workspaces w where w.created_by = b.created_by);
+
+  -- These tables key boards and workspaces by text, without foreign keys.
+  delete from public.board_snapshots where board_id in (select id::text from public.boards where created_by = me);
+  delete from public.board_projects where workspace_id in (select id::text from public.workspaces where created_by = me);
+
+  -- Cascades to the boards' members, comments, versions, activity and document log.
+  delete from public.boards where created_by = me;
+  delete from public.comments where author_id = me;
+  delete from public.notifications where user_id = me;
+  delete from public.board_members where user_id = me;
+  delete from public.workspace_members where user_id = me;
+  delete from public.events where user_id = me;
+  delete from public.feedback where user_id = me;
+  delete from public.workspaces where created_by = me;
+  delete from public.profiles where id = me;
+  -- board_updates.created_by and client_errors.user_id become null.
+  delete from auth.users where id = me;
+end;
+$$;
+
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
+
+-- ─── Pilot metrics ─────────────────────────────────────────────────
+-- A team is a board with a board_created event.
+--   activated: 2+ distinct users recorded events on it within 7 days
+--   completed: a summary was exported
+--   retention_eligible: created at least 21 days ago
+--   retained: eligible, with any event between day 14 and day 21
+create or replace function public.pilot_metrics(since timestamptz default null)
+returns table (teams bigint, activated bigint, completed bigint, retention_eligible bigint, retained bigint)
+language sql stable security definer set search_path = public as $$
+  with team_boards as (
+    select board_id, min(created_at) as started
+    from public.events
+    where type = 'board_created' and board_id is not null
+    group by board_id
+    having min(created_at) >= coalesce(since, '-infinity'::timestamptz)
+  )
+  select
+    count(*),
+    count(*) filter (where (select count(distinct e.user_id) from public.events e
+      where e.board_id = t.board_id and e.created_at < t.started + interval '7 days') >= 2),
+    count(*) filter (where exists (select 1 from public.events e
+      where e.board_id = t.board_id and e.type = 'summary_exported')),
+    count(*) filter (where t.started <= now() - interval '21 days'),
+    count(*) filter (where t.started <= now() - interval '21 days' and exists (select 1 from public.events e
+      where e.board_id = t.board_id
+        and e.created_at >= t.started + interval '14 days'
+        and e.created_at < t.started + interval '21 days'))
+  from team_boards t;
+$$;
+
+revoke all on function public.pilot_metrics(timestamptz) from public, anon, authenticated;
+
 notify pgrst, 'reload schema';
 commit;

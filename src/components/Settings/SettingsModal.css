@@ -655,3 +655,20 @@
     padding: 16px 18px;
   }
 }
+
+/* ─── Your Data ─────────────────────────────────────────────────── */
+.settings-data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-delete-btn {
+  color: var(--danger-text);
+  border-color: rgba(var(--danger-alt-rgb), 0.4);
+}
+
+.settings-delete-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

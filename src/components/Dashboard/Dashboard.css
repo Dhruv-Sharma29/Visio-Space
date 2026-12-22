@@ -591,6 +591,7 @@
   margin: 0 0 8px;
   font: 700 20px Georgia, serif;
   color: var(--ink);
+  text-wrap: balance;
 }
 
 .dashboard-empty-state p {
@@ -598,12 +599,15 @@
   color: var(--ink-muted);
   font-size: 13.5px;
   max-width: 440px;
+  text-wrap: pretty;
 }
 
 .dashboard-empty-actions {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
 }
 
 .dashboard-empty-btn {
@@ -615,7 +619,16 @@
   border: 1px solid var(--paper-border-strong);
   background: #fff;
   color: var(--ink-soft);
-  transition: all 0.15s;
+  transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+}
+
+/* Secondary choices beside the one primary next step. */
+.dashboard-empty-btn.quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .dashboard-empty-btn:hover {

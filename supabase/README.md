@@ -33,6 +33,61 @@ Projects initialized before 2026-10-22 should run
 signed-in user can change the owner and sharing settings of a board shared as
 "editor", and can remove its collaborators.
 
+Projects initialized before 2026-12-22 should run
+`supabase/migrations/20261222_realtime_authorization_and_sync.sql`. It makes
+board Realtime channels private (readers receive, only editors send document
+updates), adds the `board_updates` document log, and stops users notifying people
+outside a board. Then, in the dashboard under Realtime settings, turn **off**
+"Allow public access", or clients can still open public channels.
+
+Projects initialized before 2026-12-23 should run
+`supabase/migrations/20261223_privacy_analytics_feedback.sql`. It adds:
+
+- `events`: product analytics (`type`, `board_id`, `user_id`, `created_at`).
+  Never card or comment text. Signed-in users insert their own rows for boards
+  they can read; no client can read, change or delete any row.
+- `feedback`: the feedback button (message up to 2000 characters, optional
+  board ID). Insert-only for signed-in users.
+- `client_errors`: minimal error monitoring (message and stack up to 2000
+  characters, path without query or hash, user agent). Insert-only for
+  signed-in users, so it isn't an anonymous spam endpoint; guests' errors
+  aren't recorded.
+- `delete_my_account()`: deletes the caller's boards (with their members,
+  comments, versions, activity and document log), their comments elsewhere,
+  notifications, memberships, events, feedback, workspaces, profile and auth
+  user. Boards other people created inside the caller's workspaces are moved to
+  their creator's oldest workspace first (a creator with no workspace of their
+  own would lose that board). Replies to the caller's comments go with them.
+  Document-log rows they wrote on others' boards stay, with the author cleared,
+  because those boards depend on them. The board owner/workspace guard now
+  applies to client roles only, so this function can move boards.
+- `pilot_metrics()`: pilot numbers. Not callable from the app.
+
+Read feedback and client errors in the Table Editor.
+
+After applying it, delete a throwaway account from Settings → Account & Security
+and confirm its row is gone from Authentication → Users. The PGlite test can't
+check that the hosted `postgres` role may delete from `auth.users`.
+
+### Pilot metrics
+
+In the SQL Editor:
+
+```sql
+select * from public.pilot_metrics();
+select * from public.pilot_metrics(since => '2027-01-10');  -- teams created on or after
+```
+
+A team is a board with a `board_created` event.
+
+| Column | Meaning |
+|---|---|
+| `teams` | boards created since `since` |
+| `activated` | 2+ different users recorded events on it within 7 days |
+| `completed` | a summary was exported (`summary_exported`) |
+| `retention_eligible` | created at least 21 days ago |
+| `retained` | eligible, and any event between day 14 and day 21 |
+
 ## Verification
 
 Confirm SQL Editor reports success. In the signed-in app, create a board, add a
@@ -43,8 +98,9 @@ The integration test uses an isolated PostgreSQL database provided by PGlite.
 It recreates Supabase's auth roles and helpers, reproduces the original missing
 table error, and verifies persistence, RLS isolation, creator access without
 membership, workspace creation, viewer/editor collaboration permissions, current
-comment/activity fields, notifications, and safe refusal to
-bootstrap an initialized database. It never connects to a remote database.
+comment/activity fields, notifications, realtime channel authorization, account
+deletion, insert-only analytics/feedback/error tables, pilot metrics, and safe
+refusal to bootstrap an initialized database. It never connects to a remote database.
 
 PGlite is a development dependency; these tests run with `npm test` and
 `npm run release:check`. To run only the database tests:
