@@ -6,6 +6,10 @@ It runs on an infinite canvas (cards, shapes, connectors, groups, vote dots, com
 
 VisioSpace is a student project. It's free and non-commercial.
 
+![Two teammates editing the same board](docs/demo-two-editors.gif)
+
+*Two browser tabs on one board, left and right. B drags a quote into a theme and A sees it live, with B's cursor. A adds votes and B sees them. A presses Undo, which removes only A's own last change. Recorded in local mode, where tabs sync through the browser; the same sync runs over Supabase Realtime between computers.*
+
 ## The core flow
 
 1. **Start**: on first open, try the sample board (fictional notes from 3 interviews), or create a board from the **Interview synthesis** template.
