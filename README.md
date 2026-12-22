@@ -8,7 +8,7 @@ VisioSpace is a student project. It's free and non-commercial.
 
 ![Two teammates editing the same board](docs/demo-two-editors.gif)
 
-*Two browser tabs on one board, left and right. B drags a quote into a theme and A sees it live, with B's cursor. A adds votes and B sees them. A presses Undo, which removes only A's own last change. Recorded in local mode, where tabs sync through the browser; the same sync runs over Supabase Realtime between computers.*
+*Two browser tabs on one board, left and right. B drags a quote card and A sees it move live, with B's cursor. Undo is per user: it reverts only your own changes. Recorded in local mode, where tabs sync through the browser; the same sync runs over Supabase Realtime between computers.*
 
 ## The core flow
 
