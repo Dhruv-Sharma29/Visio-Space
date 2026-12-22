@@ -4,6 +4,7 @@ import { SHAPE_COLORS } from '../../types/board';
 import type { ShapeColor, ShapeType } from '../../types/board';
 import { getAllShapeDefinitions } from './shapeRegistry';
 import { IconTrash } from '../Icons/Icons';
+import { useAnchoredPanel } from '../Canvas/anchoredPanel';
 import './ShapeTextEditor.css';
 
 export const ShapeTextEditor: React.FC = () => {
@@ -17,6 +18,8 @@ export const ShapeTextEditor: React.FC = () => {
   } = useBoardStore();
 
   const shape = shapes.find((s) => s.id === editingShapeId);
+  // Opens beside the shape, inside the free part of the screen (see anchoredPanel).
+  const panel = useAnchoredPanel(shape ? shape : null, viewport);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState('');
   const [color, setColor] = useState<ShapeColor>('cream');
@@ -36,13 +39,6 @@ export const ShapeTextEditor: React.FC = () => {
 
   if (!shape || !editingShapeId) return null;
 
-  // Position near the shape
-  const scale = viewport.scale;
-  const editorX = shape.x * scale + viewport.x + shape.width * scale + 16;
-  const editorY = shape.y * scale + viewport.y - 10;
-
-  const clampedX = Math.min(editorX, window.innerWidth - 320);
-  const clampedY = Math.max(16, Math.min(editorY, window.innerHeight - 380));
 
   const handleSave = () => {
     updateShape(editingShapeId, { text, color, type: shapeType });
@@ -69,10 +65,12 @@ export const ShapeTextEditor: React.FC = () => {
   return (
     <div className="shape-editor-overlay" onClick={handleSave}>
       <div
-        className="shape-editor"
+        ref={panel.ref}
+        className={`shape-editor${panel.sheetClass}`}
+        role="dialog"
+        aria-label="Edit shape"
         style={{
-          left: clampedX,
-          top: clampedY,
+          ...panel.style,
           borderLeftColor: (SHAPE_COLORS[color] || SHAPE_COLORS.cream).border,
         }}
         onClick={(e) => e.stopPropagation()}

@@ -3,12 +3,15 @@ import { useBoardStore } from '../../store/boardStore';
 import { CARD_COLORS } from '../../types/board';
 import type { CardColor } from '../../types/board';
 import { IconTrash } from '../Icons/Icons';
+import { useAnchoredPanel } from '../Canvas/anchoredPanel';
 import './CardEditor.css';
 
 export const CardEditor: React.FC = () => {
   const { cards, editingCardId, setEditingCardId, updateCard, deleteCard, viewport } = useBoardStore();
-
   const card = cards.find(c => c.id === editingCardId);
+  // Opens beside the card, inside the free part of the screen (see anchoredPanel).
+  const panel = useAnchoredPanel(card ? card : null, viewport);
+
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -30,14 +33,6 @@ export const CardEditor: React.FC = () => {
   }, [card]);
 
   if (!card || !editingCardId) return null;
-
-  // Position the editor near the card
-  const editorX = card.x * viewport.scale + viewport.x + card.width * viewport.scale + 16;
-  const editorY = card.y * viewport.scale + viewport.y - 20;
-
-  // Clamp to viewport
-  const clampedX = Math.min(editorX, window.innerWidth - 340);
-  const clampedY = Math.max(16, Math.min(editorY, window.innerHeight - 420));
 
   const handleSave = () => {
     updateCard(editingCardId, { title, body, eyebrow, color });
@@ -64,10 +59,12 @@ export const CardEditor: React.FC = () => {
   return (
     <div className="card-editor-overlay" onClick={handleSave}>
       <div
-        className="card-editor"
+        ref={panel.ref}
+        className={`card-editor${panel.sheetClass}`}
+        role="dialog"
+        aria-label="Edit card"
         style={{
-          left: clampedX,
-          top: clampedY,
+          ...panel.style,
           borderLeftColor: CARD_COLORS[color].pin,
         }}
         onClick={(e) => e.stopPropagation()}
