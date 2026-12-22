@@ -2,7 +2,8 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-editor, 300);
-  background: rgba(var(--pg-ink-rgb), 0.35);
+  /* Light: the panel opens beside its item, which should stay visible. */
+  background: rgba(var(--pg-ink-rgb), 0.12);
 }
 
 /* Left border colour set inline from the shape colour. */
@@ -242,4 +243,18 @@
     transform: translate(1px, 1px);
     box-shadow: var(--pg-shadow-sm);
   }
+}
+
+/* Phones: a bottom sheet (set by useAnchoredPanel) instead of a popover. */
+.shape-editor.is-sheet {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  top: auto;
+  width: auto;
+  max-height: 70dvh;
+  overflow-y: auto;
+  border-left-width: 2px;
+  border-top-width: 8px;
 }
